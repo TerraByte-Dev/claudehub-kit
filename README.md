@@ -19,6 +19,8 @@ adds the kit next to your folders, and proves at the end that nothing of yours m
 Sign in at https://hub.terrabytesolutions.com, open **People** and press **Connect my agent**.
 Pick your app (the Claude app, Claude Code, ChatGPT on any plan, or something else) and follow
 the steps one at a time until it shows **Connected ✓**. Then ask your agent "what needs me?".
+Prefer it on one page? [`CONNECT.md`](CONNECT.md) has the address and short steps for Claude, Claude Code,
+ChatGPT, Cursor and Grok.
 
 ## The whole kit (Windows 11, about an hour, most of it Claude working; one restart)
 
