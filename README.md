@@ -14,7 +14,15 @@ Already have a ClaudeHub, or an older kit from Tate? Same steps. Claude backs up
 settings files first (videos, `.git`, `.venv` and `.env` aren't copied; nothing touches them),
 adds the kit next to your folders, and proves at the end that nothing of yours moved or changed.
 
-## Set up (Windows 11, about an hour, most of it Claude working; one restart)
+## Just the Hub, from any AI app (5 minutes)
+
+Sign in at https://hub.terrabytesolutions.com, open **People** and press **Connect my agent**.
+Pick your app (the Claude app, Claude Code, ChatGPT on any plan, or something else) and follow
+the steps one at a time until it shows **Connected ✓**. Then ask your agent "what needs me?".
+Prefer it on one page? [`CONNECT.md`](CONNECT.md) has the address and short steps for Claude, Claude Code,
+ChatGPT, Cursor and Grok.
+
+## The whole kit (Windows 11, about an hour, most of it Claude working; one restart)
 
 You need a **Claude Pro or Max** plan and the **Claude desktop app** (or Claude Code in a
 terminal). For the Hub part, your `@terrabytesolutions.com` sign-in from Tate.

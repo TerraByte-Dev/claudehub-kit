@@ -1,5 +1,12 @@
 # The prompt
 
+**Only want the Hub,** from any AI app (the Claude app, ChatGPT, Cursor…) or on a Mac? Skip this
+prompt: sign in at https://hub.terrabytesolutions.com, open **People** and press **Connect my
+agent**. It takes about 5 minutes.
+
+The prompt below sets up the whole kit on Windows: your workspace, secrets-kit, and the Hub in
+Claude Code.
+
 Copy everything in the box and paste it into Claude. It's the same for everyone.
 
 Before you paste: click the **mode picker** beside Send and choose **Accept edits** (terminal:
