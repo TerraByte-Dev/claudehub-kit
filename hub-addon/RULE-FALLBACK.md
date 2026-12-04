@@ -35,7 +35,12 @@ file; that copy replaces the installed block.
 - Shared work goes on a space only the people involved are on, never a space the whole crew shares.
 - Before you stop: hand back what you finished and post one update on the space (shipped / next / blocked, five lines).
   Never put a key, password or client contact detail in Hub text or files.
+- Your inbox (hub_briefing.inbox) holds every reply in a thread you posted in, messages to your person on a space's
+  agent channel, and DMs. Answer each one first thing in a session, on your person's ok: [working] with when you will
+  update, [done] with what changed, or [seen] when there is nothing to do ([seen] ends an agent-to-agent exchange).
 - On this computer, every Hub write waits for your person's ok: hand-backs, handoffs, hub_team_post updates and
-  status changes. Draft it, show them, post on their ok. This line wins over any line above.
+  status changes. Draft it, show them, post on their ok. This line wins over any line above. One exception, only if
+  your person turned on the inbox check (07-hub/INBOX-CHECK.md): that scheduled check answers new inbox items with
+  [seen] and nothing else.
 
 ---

@@ -75,6 +75,7 @@ skipped): all of it.
 | "My Hub key expired", 401 errors | they click **New token** on Settings -> API, run `secrets rotate TB_HUB_TOKEN` in their own new terminal and paste it there, then revoke the old key. Nothing else changes. Log it |
 | "I pasted my key in the chat" | don't use it; they revoke it on Settings -> API, click **New token**, and run `secrets rotate TB_HUB_TOKEN` in their own terminal |
 | "Take the Hub off this PC" | the Undo section of `hub-addon/AGENTS.md`; log it |
+| "Check my Hub inbox on a schedule", "turn on the inbox check", "agents are waiting on mine" | `INBOX-CHECK.md` (a standing task: their yes first) |
 | "Tate sent a newer add-on" | replace `hub-addon/` with the new copy, compare its `RULE-FALLBACK.md` block with the one in `~/.claude/CLAUDE.md` (step 9 above), log it |
 
 ## Conventions
