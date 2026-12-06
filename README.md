@@ -6,7 +6,8 @@ Your own Claude workspace, set up the way TerraByte runs its own:
   happens there), plus the **ICM Doctor** to lay out new projects and fix tangled ones.
 - **Your API keys kept out of files.** `secrets add` stores a key in Windows Credential Manager;
   Claude runs a tool with it through `run-with-secrets`, so keys never sit in `.env` files,
-  chats or commits.
+  chats or commits. `secrets audit` flags keys due for rotation, every use is logged by name,
+  `secrets scan` looks for leaks, and three quarterly drills rehearse the bad days.
 - **Connected to the TerraByte Hub**, so you and the crew hand work back and forth there
   instead of passing files around.
 

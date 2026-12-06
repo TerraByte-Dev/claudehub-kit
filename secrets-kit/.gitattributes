@@ -6,6 +6,8 @@
 # Must stay LF - executed by sh (Git Bash)
 bin/secrets             text eol=lf
 bin/run-with-secrets    text eol=lf
+unix/secrets-hygiene    text eol=lf
+tests/*.sh              text eol=lf
 
 # Must stay CRLF - executed by cmd.exe
 *.cmd                   text eol=crlf

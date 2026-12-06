@@ -126,6 +126,47 @@ key typed into a chat has been sent to the model provider.
 `KEYS.md` (in `%LOCALAPPDATA%\secrets-kit`) records what each key is for, who
 issued it and where to rotate it. No values. `secrets add` fills it in for you.
 
+## Hygiene: audit, use log, leak scan, drills
+
+```
+secrets audit               # every key: age, status, rotation URL. Flags 90+ days. Exit 1 if anything is flagged
+secrets audit --days 30     # same, with your own threshold
+secrets scan C:\code\myapp  # gitleaks over a folder or repo; values redacted
+```
+
+**`secrets audit`** lists every key name with its age and the URL to rotate it at, and
+flags four things: ROTATE (90 days or older), NOT IN VAULT (a KEYS.md row with no stored
+value), NOT IN KEYS.md (a stored key `run-with-secrets` will never inject) and NO DATE.
+The age is the credential's last-written time in Credential Manager, so it counts from
+when the value was last set on this machine, not from when the issuer created it. It
+never reads a value. Run it once a quarter, or schedule it: exit code 1 means "look".
+
+**The use log.** Every `run-with-secrets` run appends one line to `audit.log` next to
+`KEYS.md` (`secrets path` shows where; `AuditLog = 'C:\full\path.log'` in
+`secrets-kit.config.psd1` moves it). Tab-separated: time, `released` / `withheld` (the
+guard dialog said No) / `refused` (not in KEYS.md, not set), `keys=` the names, `cmd=`
+the program name (never its arguments), `user=`, `parents=` the processes that started it,
+nearest first (`cmd.exe<claude.exe<WindowsTerminal.exe` means Claude Code asked), and
+`cwd=`. Never a value. It is a record, not a lock: anything running as you can edit it.
+If it cannot be written, `run-with-secrets` warns and runs anyway.
+
+**`secrets scan [FOLDER]`** runs [gitleaks](https://github.com/gitleaks/gitleaks) with
+`--redact`, so a finding shows file, line and rule but never the secret. A repo gets two
+passes: every commit (a key deleted later is still in history) and the files on disk now.
+On a hit it prints what to do, in order: **rotate first** (revoke at the issuer, then
+`secrets rotate NAME`), check the issuer's logs, and only then purge history. If gitleaks
+is not installed it says how to get it (`winget install --id Gitleaks.Gitleaks -e`) and
+stops; it never downloads anything.
+
+**Drills.** [drills/](drills/README.md) has three quarterly tabletop exercises with a
+timer, pass/fail boxes and a one-page after-action: a key leaked in a public repo, a lost
+laptop, and an AI agent asked to print a secret.
+
+**macOS and Linux.** `unix/secrets-hygiene audit` and `unix/secrets-hygiene scan` do the
+same in bash. On macOS the audit checks login-Keychain items named `secrets-kit:NAME`
+(attributes only, never `-w`) and takes ages from their modification date; elsewhere it
+uses KEYS.md "Last rotated". There is no macOS `run-with-secrets` yet, so no use log there.
+
 ## What it protects against - and what it doesn't
 
 It **does** stop:
@@ -206,11 +247,14 @@ Credential Manager API.
 | `lib/run-with-secrets-impl.ps1` | the only caller of `Get-SecretValue`; puts values in the child's environment, prints names only |
 | `bin/*.cmd`, `bin/secrets`, `bin/run-with-secrets` | short launchers for cmd/PowerShell and Git Bash: each starts `powershell.exe` by its absolute path and runs the matching `lib\*-impl.ps1` in a new process. Nothing else goes in `bin\` |
 | `secrets-kit.config.psd1` | optional, data only (`Import-PowerShellDataFile`): credential prefix, extra guarded names, dialog timeout, deny rules for `secrets check` to look for. `secrets-kit.config.example.psd1` documents it |
+| `unix/secrets-hygiene` | bash: `audit` (KEYS.md ages; on macOS also the login Keychain, attributes only) and `scan` (gitleaks, redacted). No values read |
 | `install.ps1` | copies `bin\`, `lib\` and `KEYS.md` to `%LOCALAPPDATA%\secrets-kit`, adds only `bin\` to your user PATH, deletes any `.ps1` left in `bin\` by an older install |
 | `tests/run-tests.ps1` | the test suite. Copies the kit to `%TEMP%`, gives it a throwaway `sktest-*:` prefix and generated values, runs about 50 checks (every leak path above has one), scans every output for the generated values, deletes the throwaway credentials. `-Live` runs names-only checks against a real install |
 
 Run the tests yourself after an update: `powershell -NoProfile -ExecutionPolicy Bypass
 -File .\tests\run-tests.ps1`. Four short dialogs appear; do not click them.
+`tests\run-hygiene-tests.ps1` covers audit, the use log and scan the same way (prefix
+`kit-test:*`, no dialogs); `bash tests/run-hygiene-tests.sh` covers `unix/secrets-hygiene`.
 
 ## Update / uninstall
 

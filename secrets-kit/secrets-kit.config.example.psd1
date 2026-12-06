@@ -18,4 +18,8 @@
     # Claude Code deny rules that `secrets check` should find in
     # ~/.claude/settings.json. Presence only; the kit cannot verify enforcement.
     DenyRules = @()
+
+    # Where run-with-secrets appends its use log (key names, never values). Full
+    # path. Default: audit.log next to KEYS.md.
+    # AuditLog = 'C:\Users\you\secrets-audit.log'
 }

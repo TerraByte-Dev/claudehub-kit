@@ -291,6 +291,7 @@ function Cmd-Path {
     Say '  Key registry (no values)   ' 'DarkGray'; Say "    $KeysFile" 'Cyan'
     $cfgNote = if (Test-Path -LiteralPath $script:ConfigFile) { '' } else { ' (absent; defaults)' }
     Say '  Config (prefix, guarded)   ' 'DarkGray'; Say "    $($script:ConfigFile)$cfgNote" 'Cyan'
+    Say '  Use log (names, no values) ' 'DarkGray'; Say "    $($script:AuditLog)" 'Cyan'
     $g = @(Get-GuardedNames)
     if ($g.Count -gt 0) { Say '  Guarded (dialog to release)' 'DarkGray'; Say "    $($g -join ', ')" 'Cyan' }
     Say ''
@@ -462,6 +463,122 @@ function Cmd-Check {
     exit ([int]($fails -gt 0))
 }
 
+# The 90-day audit. Names, ages and rotation URLs only: the age comes from the
+# credential's last-written time (Get-SecretIndex never decodes a value), or from
+# KEYS.md "Last rotated" when the key is not stored. Exit 1 when anything needs a
+# look, so it can run on a schedule.
+function Cmd-Audit {
+    $days = 90
+    $a = @($pos | Select-Object -Skip 1)
+    if ($a.Count -gt 0) {
+        if ($a.Count -ne 2 -or $a[0] -ne '--days' -or $a[1] -notmatch '^\d{1,4}\z') {
+            Say 'Usage: secrets audit [--days N]   (flag keys N or more days old; default 90)' 'Red'; exit 2
+        }
+        $days = [int]$a[1]
+    }
+    $reg  = @(Read-Registry)
+    $live = @(Get-SecretIndex)
+    $names = @(@(@($reg | ForEach-Object { $_.Name }) + @($live | ForEach-Object { $_.Name })) |
+               Where-Object { $_ } | Sort-Object -Unique)
+    if ($names.Count -eq 0) { Say 'No keys yet. Nothing to audit.' 'DarkGray'; return }
+
+    $today = (Get-Date).Date
+    $n = @{ ok = 0; rotate = 0; novault = 0; noreg = 0; nodate = 0 }
+    Say ''
+    Say "  KEY AUDIT  (rotate at $days days; values are never read or shown)" 'White'
+    Say ('  {0,-32} {1,5}  {2,-15} {3}' -f 'KEY', 'AGE', 'STATUS', 'ROTATE AT') 'White'
+    Say ('  ' + ('-' * 90)) 'DarkGray'
+    foreach ($k in $names) {
+        $l = $live | Where-Object { $_.Name -eq $k } | Select-Object -First 1
+        $r = $reg  | Where-Object { $_.Name -eq $k } | Select-Object -First 1
+        $set = $null
+        if ($l -and $l.LastWritten) { $set = $l.LastWritten.Date }
+        elseif ($r) {
+            $d = [datetime]::MinValue
+            if ([datetime]::TryParseExact($r.LastRotated, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, 'None', [ref]$d)) { $set = $d }
+        }
+        $age = if ($set) { [int][math]::Floor(($today - $set).TotalDays) } else { $null }
+        if (-not $l)            { $status = 'NOT IN VAULT';   $n.novault++; $color = 'Red' }
+        elseif (-not $r)        { $status = 'NOT IN KEYS.md'; $n.noreg++;   $color = 'Red' }
+        elseif ($null -eq $age) { $status = 'NO DATE';        $n.nodate++;  $color = 'Yellow' }
+        elseif ($age -ge $days) { $status = 'ROTATE';         $n.rotate++;  $color = 'Yellow' }
+        else                    { $status = 'ok';             $n.ok++;      $color = 'Gray' }
+        $url = if ($r -and $r.RotateUrl -and $r.RotateUrl -ne '-') { $r.RotateUrl } else { '(none recorded in KEYS.md)' }
+        $ageText = if ($null -ne $age -and $l) { "${age}d" } else { '-' }
+        Say ('  {0,-32} {1,5}  {2,-15} {3}' -f $k, $ageText, $status, $url) $color
+    }
+    $flagged = $n.rotate + $n.novault + $n.noreg + $n.nodate
+    Say ''
+    Say "  $($names.Count) keys: $($n.ok) ok, $($n.rotate) due for rotation, $($n.novault) in KEYS.md but not stored, $($n.noreg) stored but not in KEYS.md, $($n.nodate) with no date." 'DarkGray'
+    if ($flagged -gt 0) {
+        Say '  ROTATE:         issue a new key at its URL, then secrets rotate NAME, then revoke the old one.' 'DarkGray'
+        Say '  NOT IN VAULT:   secrets add NAME, or delete the KEYS.md row if the key is gone.' 'DarkGray'
+        Say '  NOT IN KEYS.md: run-with-secrets never injects it. secrets add NAME to register it, or secrets rm NAME.' 'DarkGray'
+        Say '  Age counts from when the value was last written on this machine, not when the issuer created it.' 'DarkGray'
+    }
+    Say ''
+    exit ([int]($flagged -gt 0))
+}
+
+# Leak scan: hands a folder or repo to gitleaks with --redact, so a finding names the
+# file, line and rule but never prints the secret. Never downloads anything.
+function Cmd-Scan {
+    $a = @($pos | Select-Object -Skip 1)
+    if ($a.Count -gt 1) { Say 'Usage: secrets scan [FOLDER]   (default: the current folder)' 'Red'; exit 2 }
+    $target = if ($a.Count -eq 1) { [string]$a[0] } else { (Get-Location).Path }
+    if (-not (Test-Path -LiteralPath $target -PathType Container)) { Say 'secrets scan: that folder does not exist.' 'Red'; exit 2 }
+    $target = (Resolve-Path -LiteralPath $target).ProviderPath
+
+    $gl = Get-Command gitleaks -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $gl) {
+        Say ''
+        Say '  gitleaks is not installed, so nothing was scanned. This kit does not download it for you.' 'Yellow'
+        Say '  Install it yourself (open-source, free), in a terminal you opened:' 'Gray'
+        Say '    winget install --id Gitleaks.Gitleaks -e' 'Cyan'
+        Say '    (or: scoop install gitleaks, or a release zip from https://github.com/gitleaks/gitleaks/releases)' 'Gray'
+        Say '  Then open a new terminal and run: secrets scan <folder>' 'Gray'
+        Say ''
+        exit 3
+    }
+
+    # A repo gets two passes: every commit (a key deleted later is still in history)
+    # and the files on disk now (a key not yet committed).
+    $passes = @()
+    if (Test-Path -LiteralPath (Join-Path $target '.git')) { $passes += , @('History (every commit)', 'git') }
+    $passes += , @('Files on disk now', 'dir')
+    $found = $false; $broken = $false
+    foreach ($p in $passes) {
+        Say ''
+        Say "  $($p[0]): $target" 'White'
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            & $gl.Source $p[1] $target --redact --no-banner --no-color --verbose --exit-code 1 2>&1 |
+                ForEach-Object { Say ('    ' + [string]$_) 'Gray' }
+            $rc = $LASTEXITCODE
+        } finally { $ErrorActionPreference = $prevEap }
+        if ($rc -eq 1) { $found = $true } elseif ($rc -ne 0) { $broken = $true; Say "  gitleaks stopped with exit code $rc." 'Red' }
+    }
+    Say ''
+    if ($found) {
+        Say '  LEAK FOUND. Do these in order:' 'Red'
+        Say '  1. Rotate first. Revoke the key at its issuer now (secrets audit lists where each key is issued),' 'Yellow'
+        Say '     issue a new one, and store it: secrets rotate NAME. Assume the old value was copied the' 'Yellow'
+        Say '     moment it left this machine; nothing below undoes that.' 'Yellow'
+        Say '  2. Check the issuer''s usage or security log for anything you did not do since the leak.' 'Yellow'
+        Say '  3. Then clean up: delete it from the files. If the History pass found it, purge it from' 'Yellow'
+        Say '     history (git filter-repo --replace-text, or BFG), force-push, and tell anyone with a clone.' 'Yellow'
+        Say '     Purging is cleanup, not the fix; the revoke in step 1 was the fix.' 'Yellow'
+        Say '  4. Not a real key (a test fixture, a documented example)? Add its Fingerprint line to a' 'Yellow'
+        Say '     .gitleaksignore file in the repo root, and say why in the commit.' 'Yellow'
+        Say ''
+        exit 1
+    }
+    if ($broken) { exit 4 }
+    Say '  No leaks found. Secrets are redacted in any output above.' 'Green'
+    Say ''
+}
+
 function Cmd-Help {
     Say ''
     Say '  secrets - API key management (values live in Windows Credential Manager)' 'White'
@@ -473,6 +590,8 @@ function Cmd-Help {
     Say '    secrets rm <NAME>       delete a key and its registry row' 'Gray'
     Say '    secrets check           verify the whole setup. Pass/fail only, never values.' 'Gray'
     Say '    secrets path            where things actually live' 'Gray'
+    Say '    secrets audit [--days N] age of every key, rotation URLs, vault vs KEYS.md (default 90 days)' 'Gray'
+    Say '    secrets scan [FOLDER]   look for leaked keys with gitleaks (values redacted)' 'Gray'
     Say ''
     Say '    run-with-secrets --only NAME[,NAME] <cmd> [args...]   run a command with just those keys' 'Gray'
     Say '    run-with-secrets --all <cmd> [args...]                every registered key; only for code you wrote' 'Gray'
@@ -490,5 +609,7 @@ switch ($Command.ToLower()) {
     'remove' { Cmd-Rm $Name }
     'check'  { Cmd-Check }
     'path'   { Cmd-Path }
+    'audit'  { Cmd-Audit }
+    'scan'   { Cmd-Scan }
     default  { Cmd-Help }
 }
