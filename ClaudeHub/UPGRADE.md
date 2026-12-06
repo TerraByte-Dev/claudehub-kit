@@ -629,7 +629,7 @@ and `<CH>\03-Clinic\secrets-kit\install.ps1` exist.
 
 Go back to `BOOTSTRAP.md` now for phase 3 (secrets-kit) and phase 4 (the Hub), in this same
 session, then come back for step 9 so the check covers them too. Step 2.8 printed `Connected`:
-phase 4 does only the crew rule and the room (add-on steps 9 and 10; room
+phase 4 does only the session hook, the crew rule and the room (add-on steps 8b, 9 and 10; room
 `<CH>\01-AIDesktop\02-Work\hub\`). A Hub room already exists elsewhere: ask; default keep using
 it and route to it, leaving the new path unmade. The CHANGELOG's Hub line is set by
 `FINISH.md` after the restart; until then it reads `Hub: NOT CONNECTED YET`.

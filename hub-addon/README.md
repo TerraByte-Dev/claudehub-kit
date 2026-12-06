@@ -42,3 +42,13 @@ Never paste it into the chat. If you do by accident, Claude tells you how to can
 
 Claude never posts, sends, or approves anything without your ok in the chat. Money, won/lost
 and approvals are always your click in the Hub.
+
+## One window, one Hub session
+
+Each Claude Code window you open is its own **Hub session**, so two windows (or two computers)
+never step on each other's claimed work. Setup adds a small hook, `hub-session.mjs`, that tells
+each window to open its session before its first Hub call; it reads no key and makes no network
+call. Setup also asks what the Hub should call this computer (like `win-tate` or `mac-t8`); skip
+it if you like, and set it later with
+`node "<path to hub-addon>/hub-session.mjs" install --machine <name>`. Closing or crashing a
+window is fine: the Hub ends a session after 30 idle minutes.
