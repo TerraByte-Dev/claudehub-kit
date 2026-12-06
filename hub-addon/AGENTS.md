@@ -118,7 +118,7 @@ both need to know.
    heading in either CLAUDE.md, and whether `terrabyte-hub` is a connection: `claude mcp get
    terrabyte-hub` if `claude` exists, otherwise the names-only command in rule 8. If all three
    are there, run `node "$HOME/.terrabyte/hub.mjs" check`; if it prints `Connected`, jump to
-   step 9.
+   step 8b.
 
 Change nothing in this step.
 
@@ -268,6 +268,41 @@ Any other `the headers helper failed`: redo step 6's Verify (`TB_HUB_TOKEN` set,
 It prints `Connected to ... as "<their name>"`. Ask them: is that your name? Also confirm
 `~/.claude/settings.json` still parses as JSON.
 
+## 8b. The Hub session hook
+
+Every Claude Code window is its own **Hub session**: two windows on one PC are two sessions, and
+the Hub keeps their claimed jobs apart. `hub-session.mjs` in this folder is a second
+session-start hook that gives each window a stable key and tells it to open its session with
+`hub_session_start` before its first Hub call. It reads no key and calls nothing on the network.
+
+1. Ask: "What should the Hub call this computer? A short lowercase name like `win-tate` or
+   `mac-t8`, or skip it." Use only the name they give, never one you made up from the PC name.
+2. Run, with this folder's full path (add `--machine <name>` only if they gave one):
+
+   ```powershell
+   node "<this folder>/hub-session.mjs" install --machine <name>
+   ```
+
+   It copies itself to `~/.terrabyte/hub-session.mjs`, writes `~/.terrabyte/machine` when given
+   a name, and adds one `SessionStart` entry to `~/.claude/settings.json`, keeping every hook
+   already there (step 8 made the dated backup). Running it again adds nothing; run it again
+   with `--machine` to set or change the name later. `did not parse, so nothing was changed`:
+   merge the printed entry by hand as in step 8.
+
+There is no session-end hook. A window that is closed or crashes is ended by the Hub's 30-minute
+idle rule, and its job leases run out on their own. `/resume` and `/compact` keep the same key,
+so the window gets its own session and claims back.
+
+**Verify:** `~/.claude/settings.json` parses and has exactly one `SessionStart` entry whose
+command runs `hub-session.mjs`, and this prints one line starting `{"hookSpecificOutput"` that
+names `hub_session_start`:
+
+```powershell
+'{"session_id":"test","source":"startup","cwd":"."}' | node "$HOME/.terrabyte/hub-session.mjs"
+```
+
+**Mac/Linux:** `echo '{"session_id":"test","source":"startup","cwd":"."}' | node ~/.terrabyte/hub-session.mjs`
+
 ## 9. The crew rule in CLAUDE.md
 
 Use the whole block in `RULE-FALLBACK.md` in this folder, last line included (that line keeps
@@ -406,6 +441,8 @@ yourself).
 | Key expired or about to (`hub_whoami` `token_expires_in_days` near 0), or 401 errors | Keys have a lifetime | On Settings -> API they click **New token**, then in their own new terminal run `secrets rotate TB_HUB_TOKEN` and paste it; then they revoke the old key there. Helper files, MCP server and hook stay as they are. |
 | No Hub tools (`hub_*`) in the new session | MCP didn't load | Type `/mcp` to see `terrabyte-hub`'s status. Failed: is `node -v` 18+ in a new terminal? If Node was just installed, quit the Claude app fully and reopen. Still failing: terminal users redo step 7 (`claude mcp get terrabyte-hub`; re-add if it's wrong). Desktop-only: check the names-only command (rule 8) still lists `terrabyte-hub`; if it's gone, the app overwrote the file, so redo the step 7 desktop path with the Claude app fully quit (they run your node script from a PowerShell window), then reopen it. Never run the headers helper to test (rule 1). |
 | Person pasted the key in chat | Leaked to the chat log | Don't use it. They revoke it on Settings -> API, click **New token**, and run `secrets rotate TB_HUB_TOKEN` in their own terminal (`secrets add TB_HUB_TOKEN` if it was never stored). |
+| `hub_job_*` or `hub_resource_*` refused for a missing session, or the agent never calls `hub_session_start` | The session hook isn't installed, or this window started before it was | Redo step 8b, then open a new window. No `hub_session_start` tool at all: the app started before the Hub added it; quit and reopen the app. |
+| A Hub write refused as `claimed_by_other` or `session_not_yours` | Another window (yours or a teammate's) holds that item | Working as designed. Don't work around it: wait, or pick other work. A closed window's claim clears after 30 idle minutes. |
 | `node` not found right after installing it | Old PATH in this shell | Use `& "C:\Program Files\nodejs\node.exe"` for now; new windows will find it. |
 
 ## Undo (if they want it out)
@@ -414,7 +451,8 @@ yourself).
   `mcpServers` in `~/.claude.json` with a node script, backup first).
 - Hook and Read rule: remove the SessionStart entry that runs `hub.mjs` and the
   `~/.terrabyte/files/**` Read rule from `~/.claude/settings.json`, or restore the dated
-  `settings.json.bak-YYYYMMDD` from step 8 if nothing else changed since.
+  `settings.json.bak-YYYYMMDD` from step 8 if nothing else changed since. Same for the
+  SessionStart entry that runs `hub-session.mjs` (step 8b).
 - Key: revoke it on the Hub's Settings -> API page, then they run `secrets rm TB_HUB_TOKEN` in
   their own terminal. A setup from before secrets-kit may also have a `terrabyte-hub` entry
   under Control Panel -> Credential Manager -> Web Credentials; they remove it there.

@@ -213,13 +213,14 @@ as that CONTEXT changes them. Step 3 (Node) was phase 0; step 6.2 (install secre
 step 11 (other keys) were phase 3.
 **Steps 12 to 15 don't run here**: the restart is phase 6 and the check, first task and log run
 in `FINISH.md` after it. Already connected (`node "$HOME/.terrabyte/hub.mjs" check` prints
-`Connected` in add-on step 4): do only steps 9 and 10. Upgrade route: `UPGRADE.md` step 8 says
+`Connected` in add-on step 4): do only steps 8b, 9 and 10. Upgrade route: `UPGRADE.md` step 8 says
 what to do when a Hub room already exists somewhere else.
 
 The person signs in (step 5), you fetch the two helper files (step 6.1, Claude in Chrome if you
 have it, else they click two links), they open their own new terminal and store the key with
 `secrets add TB_HUB_TOKEN` (step 6.3, Guarded `n`), you add the `terrabyte-hub` connection (7),
-run `hub.mjs install` and `check` (8), check the crew rule (9) and make the Hub room (10).
+run `hub.mjs install` and `check` (8), install the session hook (8b; the machine name only if
+they give one), check the crew rule (9) and make the Hub room (10).
 
 Record in `<STATE>` what the add-on's step 12 lists: the Hub room path, which `CLAUDE.md` holds
 the crew rule, desktop-only or terminal, every backup made (paths), and the change-log lines
