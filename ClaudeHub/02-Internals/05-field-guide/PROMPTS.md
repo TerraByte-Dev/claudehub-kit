@@ -38,7 +38,7 @@ send, and say ok to Hub updates. None of these make it do any of that for you.
 - `Next milestone. Plan it first and show me the plan in plain words.`
 - `Open it and show me it working. What did you test, and what didn't you?`
 - `Commit and push.`
-- `Set up a room for <side project> in my 01-Personal folder.` (uses the side-project starter)
+- `Set up a folder for <side project> in my 01-Personal rooms.` (uses the side-project starter; Claude picks the room)
 
 ## Games  `[01-Personal or any folder]`
 - `Research the current patch / meta for <game>. Cite the patch date.`

@@ -63,8 +63,21 @@ Do every step yourself unless it says to ask.
    existing one). Create `../03-extensions/REGISTRY.md` with its first
    row: research · skill · sourced answers filed in `03-Research` ·
    `~/.claude/skills/research/` · remove: delete that folder.
-7. **Their side project**, if they picked one in the interview: make its folder in
-   `../../01-AIDesktop/01-Personal/`, named for what it is, from `starters/side-project.md`
+7. **Their work folders**, from `ABOUT-ME.md`'s `Business name` and `Money projects` line.
+   - **Business name given** → rename the kit's empty `../../01-AIDesktop/02-Work/BusinessName`
+     to a safe version of it (spaces are fine), then replace `BusinessName` with the new name
+     in `../../01-AIDesktop/02-Work/CONTEXT.md` and `../../CLAUDE.md` (in `<name>`, double any `'`):
+     `$n = ('<name>' -replace '[<>:"/\\|?*\x00-\x1F]', '').Trim().TrimEnd('.', ' '); if (-not $n -or $n -match '^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$') { $n = 'BusinessName' }`
+     then, only if `$n` isn't `BusinessName` and `02-Work\$n` doesn't exist,
+     `Rename-Item -LiteralPath '<CH>\01-AIDesktop\02-Work\BusinessName' -NewName $n`. A folder
+     by that name already exists → leave both, tell them in one line. No business → leave
+     `BusinessName` as it is; its note says what it's for.
+   - **Each money project** → `../../01-AIDesktop/02-Work/<name>/` from
+     `starters/money-project.md`, with its three rooms; a row for each in
+     `../../01-AIDesktop/02-Work/CONTEXT.md` and `../../CLAUDE.md`. Never require a business.
+   - **Their side project**, if they picked one in the interview: make its folder in
+   the room of `../../01-AIDesktop/01-Personal/` it belongs to (usually `02-Projects/`; a game or
+   other hobby → `04-Hobbies/`), named for what it is, from `starters/side-project.md`
    (its `CONTEXT.md`). Picked none → make nothing.
 8. **Fill in the maps**: what you found in step 1, and the real path of `ClaudeHub`, go into
    `../01-harness/WHERE-THINGS-LIVE.md`; connections into `../02-mcp/INVENTORY.md`; the PC

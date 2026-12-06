@@ -48,13 +48,16 @@ Output: `../../01-AIDesktop/ABOUT-ME.md`, the source of truth for who they are. 
    channel, a job, selling, a product you're building, a side business. (Examples: "I run
    three clipping accounts", "I run a small shop and help sell", "I'm building an
    app".) Several is fine; list them.
+   Then, once: **Do you have a business name? Any side hustles or money projects you want
+   folders for?** Neither is required: "no" and "not yet" are real answers. (Setup names the
+   business folder and makes one folder per money project.)
 5. For the one that takes most of your time: **what comes in, what you do to it, what goes
    out?** (A video in, clips out. A lead in, a call booked. A shift in, cars parked.)
 6. What do you do **by hand** that eats your time, and what do you **wish** you had?
 7. Do you work with Tate or the crew on any of it? What gets passed back and forth today, and
    how (Discord, texts, files)? (This is what the Hub replaces.)
 8. Side projects, games, research rabbit holes: anything you'd want a project folder for right
-   now? Pick any, or none for now. (If they name one, it becomes a room in `01-Personal/`
+   now? Pick any, or none for now. (If they name one, it becomes a folder in a `01-Personal/` room
    during setup, from `starters/side-project.md`. Don't suggest one they didn't pick.)
 
 Don't ask for their Claude plan (write `Plan: unknown`; they can say later, and `/status`
@@ -94,6 +97,7 @@ Runs Claude in: desktop app / terminal · Plan: unknown · Used AI before: · Ow
 - <name>: what comes in · what I do · what goes out · tools (desk build) · tracked in (desk build) · hours a week (desk build)
 Done by hand today: · I wish I had:
 With the crew: <what goes back and forth, and how today>
+Business name: <their words, or none> · Money projects: <names, or none>
 
 ## What I want from this
 A month from now: (desk build) · Hours a week for this: (desk build) · Tool budget: (desk build) · Won't do: (desk build)

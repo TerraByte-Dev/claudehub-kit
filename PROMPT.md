@@ -7,7 +7,9 @@ agent**. It takes about 5 minutes.
 The prompt below sets up the whole kit on Windows: your workspace, secrets-kit, and the Hub in
 Claude Code.
 
-Copy everything in the box and paste it into Claude. It's the same for everyone.
+Copy everything in the box and paste it into Claude. It's the same for everyone. Claude will
+ask whether you have a business name and any side hustles or money projects you want folders
+for; none is a fine answer.
 
 Before you paste: click the **mode picker** beside Send and choose **Accept edits** (terminal:
 Shift+Tab until it says *accept edits on*). Claude still asks before running commands; click
