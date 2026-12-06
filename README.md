@@ -77,7 +77,28 @@ ClaudeHub\01-AIDesktop\
 3. **Daily:** open `ClaudeHub\01-AIDesktop\02-Work\hub` and paste `What's waiting on me?`
 
 Claude never posts, sends or approves anything without your ok in the chat (money, won/lost and
-approvals are always your click in the Hub), and never moves, renames or deletes your files.
+approvals are always your click in the Hub), and never moves, renames or deletes your files. The
+one exception is the Hub watch below, which you turn on yourself and which writes only inside the
+Hub.
+
+## Make your Hub agent automatic (2 minutes)
+
+Without this, you type "check the hub" and click **Allow** for every note your agent leaves.
+With it, a `/hub-watch` pass runs every 30 minutes: it answers your Hub inbox, does what you
+answered on your to-dos, and leaves `[working]` / `[needs you]` / `[done]` notes. It never sends
+anything outside the Hub, and it never pays, approves or marks a deal won or lost.
+
+- **Claude Code (recommended: the always-on loop).** Open Claude in
+  `ClaudeHub\02-Internals\07-hub` and paste
+  `Read hub-addon/AUTOMATIC.md and make my Hub agent automatic.` Claude installs the skill and
+  stops the prompts for Hub reads and notes in your Hub room. Then, in a new session on
+  `ClaudeHub\01-AIDesktop\02-Work\hub`, type `/loop 30m /hub-watch`. It runs while that session
+  stays open, for up to 30 days; `cancel the hub watch loop` stops it. In the desktop app's
+  **Code** tab, Claude sets it up as a **Scheduled** task instead, which runs while the app is open.
+- **The Claude app's chat** (good for talking it through, not automatic): **Customize** →
+  **Connectors** → **TerraByte Hub** → **Tool permissions**. Set the read and note tools to
+  **Always allow**, and leave the ones that send, book or touch money on **Needs approval**.
+  `AUTOMATIC.md` lists which are which.
 
 ## License
 

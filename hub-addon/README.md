@@ -42,3 +42,8 @@ Never paste it into the chat. If you do by accident, Claude tells you how to can
 
 Claude never posts, sends, or approves anything without your ok in the chat. Money, won/lost
 and approvals are always your click in the Hub.
+
+**Make it automatic (optional, 2 minutes).** Once connected, paste
+`Read hub-addon/AUTOMATIC.md and make my Hub agent automatic.` Claude adds a `/hub-watch` skill
+that answers your Hub inbox every 30 minutes while Claude is open, inside the Hub only, with no
+prompt for each note.

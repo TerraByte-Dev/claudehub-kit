@@ -30,5 +30,11 @@ Add this to `~/.cursor/mcp.json` (create the file if it doesn't exist), then sig
 ## Grok (untested)
 On grok.com: **Connectors** → add a custom connector with the address above, then sign in. This one hasn't been tested end to end yet. Tell Tate how it goes.
 
+## Teach your agent the Hub
+Give it [`hub-addon/QUICKSTART.md`](hub-addon/QUICKSTART.md): the calls that matter, the
+`[working]` / `[needs you]` / `[done]` tags, what to do when text shows as hidden, and what only
+people can do. In the Claude app, make a **Project**, add the file to it, and do your Hub chats
+there. In Claude Code, the kit installs it for you.
+
 ## Your first question
 > What needs me in the Hub today?
