@@ -45,9 +45,26 @@ Stopped halfway? Paste the prompt again; it picks up where it left off.
 
 ## First steps after setup
 
-Your workspace comes with rooms already laid out: `01-Personal` (admin, projects, writing,
-hobbies) and `02-Work` (admin, clients, products, marketing, resources, ventures). Each room's
-`CONTEXT.md` tells Claude what goes there.
+Your workspace splits your life in two. **`01-Personal`** is anything not aimed at money.
+**`02-Work`** is anything aimed at making money, formal business or not: your business, side
+hustles, freelance gigs, experiments, "trying to make money with X". Setup asks your business
+name (none is fine) and any money projects you want folders for. Each room's `CONTEXT.md` tells
+Claude what goes there.
+
+```
+ClaudeHub\01-AIDesktop\
+  01-Personal\          01-Administration  02-Projects  03-Writing  04-Hobbies
+  02-Work\
+    <Your Business>\    (named at setup; "BusinessName" until then)
+      01-Administration\  CRM  Finance  Sales  Legal  Operations  Brand  Ventures  Ops-Cockpit  Logs
+                           INBOX.md  OUTBOX.md  TODO.md
+      02-Production\      Clients  Products  Services  Sites  Content  Media  Resources
+      03-Brand\
+      04-Socials\
+    <a side hustle>\     01-Administration  02-Production  03-Marketing (grows to the full set once it earns)
+    hub\                the TerraByte Hub room
+  03-Research\  04-Toolshed\
+```
 
 1. **Store your first API key.** Pick any key you have for a tool you use (a video, voice or AI
    service; HeyGen is just the example). Open a **new** terminal (Start menu, Terminal) and run

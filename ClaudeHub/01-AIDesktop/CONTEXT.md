@@ -8,7 +8,7 @@ The person's projects, one folder each:
 | Folder | Holds |
 |--------|-------|
 | `01-Personal/` | their own life and projects, in four rooms: `01-Administration/` (life admin), `02-Projects/` (things they build), `03-Writing/`, `04-Hobbies/` (games, music, making). Rooms ship empty; a folder per project when it starts |
-| `02-Work/` | anything they do for money or for the crew, in six rooms: `01-Administration/`, `02-Clients/`, `03-Products/`, `04-Marketing/`, `05-Resources/`, `06-Ventures/`. Their desks (built from the interview) go in the room their work belongs to; `hub/` is the TerraByte Hub room |
+| `02-Work/` | anything aimed at making money, formal business or not: their business folder (full set of rooms, named at setup), one folder per side hustle, gig or experiment (a lighter set), desks for work they do for others, and `hub/`, the TerraByte Hub room |
 | `03-Research/` | deep-research briefs, one folder per question, for work or personal questions alike |
 | `04-Toolshed/` | free tools from GitHub, checked before they run, one folder and card each |
 | `ABOUT-ME.md` | who they are, what they run, what they want. **Source of truth about the person**; written by the first-launch interview |

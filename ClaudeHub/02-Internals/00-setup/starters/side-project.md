@@ -39,7 +39,8 @@ Kind of project (pick one, it changes how Claude works):
 ## Outputs / Handoff
 - Results: files in this folder, named for what they are.
 - A research brief → linked here and filed in `03-Research/`. A build → committed.
-- A project that earns money or feeds their work → belongs in a `02-Work/` room; ask before
+- A project that starts aiming at money → belongs in `02-Work/` (its own folder from
+  `starters/money-project.md`); ask before
   moving anything, then fix the routing tables (that room's and `../../../../CLAUDE.md`) in the same turn.
 
 ## Conventions

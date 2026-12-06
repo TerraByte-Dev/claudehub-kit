@@ -448,8 +448,8 @@ Show it on one screen:
 - **Stays exactly where it is**: each of their top-level folders and files, by name.
 - **Added next to them**, new folders only: `02-Internals\` (the settings room, with
   `07-hub\hub-addon\`), `03-Clinic\` (ICM Doctor, Troubleshooter, secrets-kit), and
-  `01-AIDesktop\` holding only its `CONTEXT.md`, `02-Work\` (its `CONTEXT.md` and six empty
-  rooms, each with a `CONTEXT.md`), `03-Research\` and `04-Toolshed\` (the Hub room `02-Work\hub\` comes with the Hub; `ABOUT-ME.md` with the
+  `01-AIDesktop\` holding only its `CONTEXT.md`, `02-Work\` (its `CONTEXT.md` and the empty
+  `BusinessName\` business folder, unless they already keep a business folder somewhere), `03-Research\` and `04-Toolshed\` (the Hub room `02-Work\hub\` comes with the Hub; `ABOUT-ME.md` with the
   interview). At the root: `PERSON.md`, and `AGENTS.md` if they have none. Not copied:
   `START-HERE.md`, `UPGRADE.md`, and the kit's `CLAUDE.md` when they have their own.
 - **Appended once each, after they see the text**: `<CH>\CLAUDE.md` (a routing table for their
@@ -486,11 +486,12 @@ robocopy "<KIT>\02-Internals" "<CH>\02-Internals" /E /XC /XN /XO /XJ /R:0 /W:0 /
 ```
 
 Exit code 0 to 7 is success (the `if` turns it into 0); 8 or more failed: stop and report. Never add `/MIR`, `/PURGE` or
-`/MOV`. Same for `03-Clinic`, `01-AIDesktop\02-Work`, `01-AIDesktop\03-Research` and
-`01-AIDesktop\04-Toolshed` (for `02-Work` that adds the empty rooms and keeps any
-`CONTEXT.md` or desk of theirs as it is). Older
+`/MOV`. Same for `03-Clinic`, `01-AIDesktop\03-Research` and `01-AIDesktop\04-Toolshed`. The
+business folder: only when `<CH>\01-AIDesktop\02-Work\BusinessName` doesn't exist, copy
+`<KIT>\01-AIDesktop\02-Work\BusinessName` there the same way (setup step 7 renames it). An
+existing business folder of theirs is never overwritten or merged into. Older
 kit: run each first with `/L /V` added (a dry run that lists what differs). Single files
-(`01-AIDesktop\CONTEXT.md`, `PERSON.md`, `AGENTS.md`):
+(`01-AIDesktop\CONTEXT.md`, `01-AIDesktop\02-Work\CONTEXT.md`, `PERSON.md`, `AGENTS.md`):
 `Test-Path` first, copy only when absent.
 
 Then adapt your copies (kit files, yours to edit):
@@ -498,13 +499,14 @@ Then adapt your copies (kit files, yours to edit):
 - `01-AIDesktop\CONTEXT.md`: under the table add "Projects that were here before the kit stay
   where they are in `<CH>`; the routing table in `<CH>\CLAUDE.md` lists them." Drop the
   `01-Personal/` row unless step 7 makes that folder.
-- `01-AIDesktop\02-Work\CONTEXT.md`: under **Desks** add "Existing work stays at the ClaudeHub
+- `01-AIDesktop\02-Work\CONTEXT.md`: under the routing table add "Existing work stays at the ClaudeHub
   root (see its `CLAUDE.md`); new desks go here. A desk for work an existing project already
   does links to that folder; it never copies or moves its files. New routing rows go only
   under the `## ClaudeHub kit` table in the root `CLAUDE.md`."
-- Older kit whose own `02-Work\CONTEXT.md` has no `## Rooms` table (it predates the rooms):
-  back it up (`-Phase Edit -Replaced`), show them the kit's `## Rooms` table and the changed
-  build step 3, and on yes insert both. Their desks table stays as it is.
+- Older kit whose own `02-Work\CONTEXT.md` has no `BusinessName/` row (it predates the
+  business folder): back it up (`-Phase Edit -Replaced`), show them the kit's routing table,
+  its "Adding one" paragraph and the changed build step 3, and on yes insert them. Their own
+  rows stay as they are.
 
 **Verify:** `<CH>\02-Internals\07-hub\hub-addon\AGENTS.md`, `<CH>\03-Clinic\ICM Doctor\CLAUDE.md`
 and `<CH>\03-Clinic\secrets-kit\install.ps1` exist.

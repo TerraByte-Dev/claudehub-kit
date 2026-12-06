@@ -16,10 +16,11 @@ and approvals are always your click in the Hub. Your accounts, your voice, your 
 Everything you do with Claude lives somewhere inside this folder:
 
 - **`01-AIDesktop/`** — the actual work.
-  - `02-Work/` is your work: rooms for admin, clients, products, marketing, resources and new
-    ventures. Claude builds your first desk in the one that fits, named for what you do. Your
+  - `02-Work/` is anything aimed at making money: your business (named at setup, with rooms for
+    admin, production, brand and socials), and a folder for each side hustle or experiment.
+    Claude builds your first desk here, named for what you do. Your
     **Hub** room lands here too: what's waiting on you, handoffs, updates.
-  - `01-Personal/` is yours: life admin, side projects, writing, games and hobbies.
+  - `01-Personal/` is everything not aimed at money: life admin, projects, writing, hobbies.
   - `03-Research/` is where anything gets researched properly, with sources.
     `04-Toolshed/` holds free tools Claude finds for you on GitHub.
 - **`02-Internals/`** — your settings room. Claude keeps notes on how your setup works,
