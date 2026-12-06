@@ -64,7 +64,8 @@ Do every step yourself unless it says to ask.
    row: research · skill · sourced answers filed in `03-Research` ·
    `~/.claude/skills/research/` · remove: delete that folder.
 7. **Their side project**, if they picked one in the interview: make its folder in
-   `../../01-AIDesktop/01-Personal/`, named for what it is, from `starters/side-project.md`
+   the room of `../../01-AIDesktop/01-Personal/` it belongs to (usually `02-Projects/`; a game or
+   other hobby → `04-Hobbies/`), named for what it is, from `starters/side-project.md`
    (its `CONTEXT.md`). Picked none → make nothing.
 8. **Fill in the maps**: what you found in step 1, and the real path of `ClaudeHub`, go into
    `../01-harness/WHERE-THINGS-LIVE.md`; connections into `../02-mcp/INVENTORY.md`; the PC

@@ -448,8 +448,8 @@ Show it on one screen:
 - **Stays exactly where it is**: each of their top-level folders and files, by name.
 - **Added next to them**, new folders only: `02-Internals\` (the settings room, with
   `07-hub\hub-addon\`), `03-Clinic\` (ICM Doctor, Troubleshooter, secrets-kit), and
-  `01-AIDesktop\` holding only its `CONTEXT.md`, `02-Work\CONTEXT.md`, `03-Research\` and
-  `04-Toolshed\` (the Hub room `02-Work\hub\` comes with the Hub; `ABOUT-ME.md` with the
+  `01-AIDesktop\` holding only its `CONTEXT.md`, `02-Work\` (its `CONTEXT.md` and six empty
+  rooms, each with a `CONTEXT.md`), `03-Research\` and `04-Toolshed\` (the Hub room `02-Work\hub\` comes with the Hub; `ABOUT-ME.md` with the
   interview). At the root: `PERSON.md`, and `AGENTS.md` if they have none. Not copied:
   `START-HERE.md`, `UPGRADE.md`, and the kit's `CLAUDE.md` when they have their own.
 - **Appended once each, after they see the text**: `<CH>\CLAUDE.md` (a routing table for their
@@ -486,9 +486,11 @@ robocopy "<KIT>\02-Internals" "<CH>\02-Internals" /E /XC /XN /XO /XJ /R:0 /W:0 /
 ```
 
 Exit code 0 to 7 is success (the `if` turns it into 0); 8 or more failed: stop and report. Never add `/MIR`, `/PURGE` or
-`/MOV`. Same for `03-Clinic`, `01-AIDesktop\03-Research` and `01-AIDesktop\04-Toolshed`. Older
+`/MOV`. Same for `03-Clinic`, `01-AIDesktop\02-Work`, `01-AIDesktop\03-Research` and
+`01-AIDesktop\04-Toolshed` (for `02-Work` that adds the empty rooms and keeps any
+`CONTEXT.md` or desk of theirs as it is). Older
 kit: run each first with `/L /V` added (a dry run that lists what differs). Single files
-(`01-AIDesktop\CONTEXT.md`, `01-AIDesktop\02-Work\CONTEXT.md`, `PERSON.md`, `AGENTS.md`):
+(`01-AIDesktop\CONTEXT.md`, `PERSON.md`, `AGENTS.md`):
 `Test-Path` first, copy only when absent.
 
 Then adapt your copies (kit files, yours to edit):
@@ -500,6 +502,9 @@ Then adapt your copies (kit files, yours to edit):
   root (see its `CLAUDE.md`); new desks go here. A desk for work an existing project already
   does links to that folder; it never copies or moves its files. New routing rows go only
   under the `## ClaudeHub kit` table in the root `CLAUDE.md`."
+- Older kit whose own `02-Work\CONTEXT.md` has no `## Rooms` table (it predates the rooms):
+  back it up (`-Phase Edit -Replaced`), show them the kit's `## Rooms` table and the changed
+  build step 3, and on yes insert both. Their desks table stays as it is.
 
 **Verify:** `<CH>\02-Internals\07-hub\hub-addon\AGENTS.md`, `<CH>\03-Clinic\ICM Doctor\CLAUDE.md`
 and `<CH>\03-Clinic\secrets-kit\install.ps1` exist.
@@ -609,9 +614,10 @@ and `<CH>\03-Clinic\secrets-kit\install.ps1` exist.
      Never add a `Bash(...)` deny rule. They already have one: tell them it switches off the
      PowerShell tool (`01-harness/PERMISSIONS.md`); change nothing.
    - **Step 6**: `~/.claude/skills/research/` exists: ask; default keep theirs and skip.
-   - **Step 7**: a side project they pick goes in `<CH>\01-AIDesktop\01-Personal\<name>\` (copy
-     the kit's `01-Personal\CONTEXT.md` first), unless they already keep personal projects
-     somewhere; then it goes there.
+   - **Step 7**: a side project they pick goes in the matching room of
+     `<CH>\01-AIDesktop\01-Personal\` (usually `02-Projects\<name>\`; copy the kit's
+     `01-Personal` tree first with the robocopy line from step 5, which never overwrites),
+     unless they already keep personal projects somewhere; then it goes there.
    - **Step 8**: git `user.name` / `user.email` already set: leave them.
    - **Step 9**: log every change this upgrade made too, one line each with its undo (a room
      added: delete that folder; an append: restore from `<BK>\edited\` or `<BK>\dot-claude\`).

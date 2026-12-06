@@ -74,6 +74,11 @@ Add-on step 14 with `../07-hub/CONTEXT.md`'s changes:
      table of their root `CLAUDE.md`, the next step is that project's folder (written out),
      not a desk. Offer `Build my first desk.` only for work no existing folder covers.
    - Daily Hub work: open the Hub room from `BOOTSTRAP-STATE.md`, paste `What's waiting on me?`.
+   - **Their first API key** (secrets-kit installed and they have any API key for a tool they
+     use; skip the item otherwise): open a **new** terminal, run `secrets add HEYGEN_API_KEY`
+     (HeyGen is only the example: the name that fits their key), paste the key at the hidden
+     prompt, then run `secrets list` to see the name, never the value. You never see or ask
+     for the key; it never goes in the chat.
    - They can delete `%USERPROFILE%\TerraByte-Kit`, any `TerraByte-Kit-old-*` folder, the zip
      and the `hub-headers.mjs` and `hub.mjs` files in Downloads once they're happy. Upgrade: the backup folder from `BOOTSTRAP-STATE.md` is
      theirs to keep a few weeks. You delete none of these.

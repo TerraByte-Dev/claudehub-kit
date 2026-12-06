@@ -21,7 +21,7 @@ inside it instead.
 
 | Room | Enter when… | Holds |
 |------|-------------|-------|
-| `01-AIDesktop/` | doing actual work — a project, a build, a research question, a free tool | their projects: `01-Personal/`, `02-Work/` (their desks, built from the interview), `03-Research/`, `04-Toolshed/` |
+| `01-AIDesktop/` | doing actual work — a project, a build, a research question, a free tool | their projects: `01-Personal/` (admin, projects, writing, hobbies), `02-Work/` (admin, clients, products, marketing, resources, ventures; their desks go in these), `03-Research/`, `04-Toolshed/` |
 | `01-AIDesktop/02-Work/hub/` | "what's waiting on me?", a teammate handed something over, hand work back, post an update | daily TerraByte Hub work. Made by `02-Internals/07-hub/`; until then it doesn't exist |
 | `02-Internals/` | changing how Claude behaves, connecting a tool (the Hub included), GitHub, "what can you do?", "how do I build…" | their Claude Code settings room (its own `CLAUDE.md`) |
 | `03-Clinic/` | building or repairing a workspace, fixing a PC problem, storing an API key | `ICM Doctor/`, `Troubleshooter/`, `secrets-kit/`, each self-contained |
@@ -69,7 +69,7 @@ Read this file, then the one room the job belongs to. Don't read the whole tree 
 - Numbered folders (`01-`, `02-`, …) keep the order visible; kebab-case names are fine for files.
 - Name folders by the kind of work inside, not by date.
 - `CONTEXT.md` ≤ 80 lines. Split a file when it outgrows that.
-- A new project gets its own folder under `01-AIDesktop/01-Personal/` or `02-Work/`. For a
+- A new project gets its own folder in the right room of `01-AIDesktop/01-Personal/` or `02-Work/`. For a
   bigger one, use the ICM Doctor (`03-Clinic/ICM Doctor/`) to lay it out properly.
 - Windows paths: write them in full with the drive letter when a human will paste them;
   relative, forward-slash paths inside these files.

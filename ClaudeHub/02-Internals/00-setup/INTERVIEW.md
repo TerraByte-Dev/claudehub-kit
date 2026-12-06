@@ -54,7 +54,7 @@ Output: `../../01-AIDesktop/ABOUT-ME.md`, the source of truth for who they are. 
 7. Do you work with Tate or the crew on any of it? What gets passed back and forth today, and
    how (Discord, texts, files)? (This is what the Hub replaces.)
 8. Side projects, games, research rabbit holes: anything you'd want a project folder for right
-   now? Pick any, or none for now. (If they name one, it becomes a room in `01-Personal/`
+   now? Pick any, or none for now. (If they name one, it becomes a folder in a `01-Personal/` room
    during setup, from `starters/side-project.md`. Don't suggest one they didn't pick.)
 
 Don't ask for their Claude plan (write `Plan: unknown`; they can say later, and `/status`

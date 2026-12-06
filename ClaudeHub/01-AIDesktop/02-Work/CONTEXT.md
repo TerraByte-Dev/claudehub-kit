@@ -1,14 +1,25 @@
 # 02 — Work  ·  CONTEXT
 
-> The person's work: what they do for money or for the crew. One folder per desk, each with a
-> short `CONTEXT.md`. Empty on purpose until the interview has run: desks are built around
-> what they actually do, not guessed in advance.
+> The person's work: what they do for money or for the crew. Six rooms by kind of work; inside
+> them, one folder per desk. The rooms ship empty: desks are built around what they actually
+> do, not guessed in advance.
 
 ## Identity
 A desk is one line of work with its own loop: a clipping page, a sales pipeline, a service
 shift, a product they're helping build. Each gets a folder named for what it is
-(`clip-desk`, `sales-desk`, `shift-desk`), and its own rooms when it needs them. `hub/` sits
-here too: the TerraByte Hub room, made by `../../02-Internals/07-hub/`.
+(`clip-desk`, `sales-desk`, `shift-desk`) in the room its work belongs to, and its own rooms
+when it needs them. `hub/` sits here too: the TerraByte Hub room, made by
+`../../02-Internals/07-hub/`.
+
+## Rooms
+| Room | Enter when… | Holds |
+|------|-------------|-------|
+| `01-Administration/` | money in and out, invoices, contracts, tax and legal questions, tools they pay for, how-we-run notes | the back office of their own work |
+| `02-Clients/` | a prospect, a client, a job for someone, a sales pipeline, a service shift | one folder per client or engagement; pipeline desks |
+| `03-Products/` | something they make once and sell or deliver many times: a product, a service package, a template, a site | one folder per offer |
+| `04-Marketing/` | brand, content, socials, clips, outreach drafts | one folder per channel or campaign; content desks |
+| `05-Resources/` | a template, checklist, SOP or reference used across the other rooms | shared shelf, one file or folder per resource |
+| `06-Ventures/` | a side hustle, a startup idea, an experiment that isn't a line of work yet | one folder per venture, each with its test |
 
 ## Inputs
 | Resource | When | Why |
@@ -32,14 +43,17 @@ here too: the TerraByte Hub room, made by `../../02-Internals/07-hub/`.
    (show their face, post under their real name, run extra accounts, cold-DM strangers), and
    their country (and US state) if this desk sells, posts or reaches out, since the rules
    differ. "Skip" is fine. Write the answers into `ABOUT-ME.md`.
-3. **Build it with the ICM Doctor's create playbook**, here in `02-Work/<name>/`, not in the
-   Doctor's own `03-building/`. Name the desk for what they do. Rooms in workflow order
+3. **Build it with the ICM Doctor's create playbook**, in the room its work belongs to
+   (`02-Work/<room>/<name>/`), not in the Doctor's own `03-building/`: a clip or content page →
+   `04-Marketing/`, a sales pipeline or service shift → `02-Clients/`, a product they help
+   build → `03-Products/`, a new idea being tested → `06-Ventures/`. None fits: ask once.
+   Name the desk for what they do. Rooms in workflow order
    (e.g. `01-inbox`, `02-working`, `03-done`), one source of truth (often a small CSV whose
    columns are fixed in a `DATA.md`), a `CONTEXT.md` per room, ≤ 80 lines each. Skip the
    Doctor's registry step; the routing row below is the registry here.
 4. **Run one real item through it** with them, end to end. Fix what didn't fit.
-5. **Keep the map true**: add the desk's row to the table below and to `../../CLAUDE.md` in the
-   same turn. Log it in `../../02-Internals/CHANGELOG.md`.
+5. **Keep the map true**: add the desk's row to its room's routing table, to the table below
+   and to `../../CLAUDE.md` in the same turn. Log it in `../../02-Internals/CHANGELOG.md`.
 6. **Hand over**: what to paste next time (one line), and whether this desk shares work through
    the Hub (if so, its `CONTEXT.md` links `hub/CONTEXT.md` for handoffs).
 

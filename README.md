@@ -43,6 +43,22 @@ That last part takes about 10 minutes.
 
 Stopped halfway? Paste the prompt again; it picks up where it left off.
 
+## First steps after setup
+
+Your workspace comes with rooms already laid out: `01-Personal` (admin, projects, writing,
+hobbies) and `02-Work` (admin, clients, products, marketing, resources, ventures). Each room's
+`CONTEXT.md` tells Claude what goes there.
+
+1. **Store your first API key.** Pick any key you have for a tool you use (a video, voice or AI
+   service; HeyGen is just the example). Open a **new** terminal (Start menu, Terminal) and run
+   `secrets add HEYGEN_API_KEY` (use the name that fits your key), then paste the key at the
+   hidden prompt; it shows `*`. Then run `secrets list`: you see the name, never the value.
+   Claude runs a tool with it as `run-with-secrets --only HEYGEN_API_KEY <command>`. Never paste
+   a key into the chat.
+2. **Build your first desk.** Open Claude in `ClaudeHub\01-AIDesktop\02-Work` and paste
+   `Build my first desk.`
+3. **Daily:** open `ClaudeHub\01-AIDesktop\02-Work\hub` and paste `What's waiting on me?`
+
 Claude never posts, sends or approves anything without your ok in the chat (money, won/lost and
 approvals are always your click in the Hub), and never moves, renames or deletes your files.
 

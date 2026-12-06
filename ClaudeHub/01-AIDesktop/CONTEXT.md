@@ -7,15 +7,15 @@ The person's projects, one folder each:
 
 | Folder | Holds |
 |--------|-------|
-| `01-Personal/` | their own projects: side projects, games, hobbies, life admin. Empty until they start one |
-| `02-Work/` | anything they do for money or for the crew: their desks (built from the interview, named for what they do) and `hub/`, the TerraByte Hub room |
+| `01-Personal/` | their own life and projects, in four rooms: `01-Administration/` (life admin), `02-Projects/` (things they build), `03-Writing/`, `04-Hobbies/` (games, music, making). Rooms ship empty; a folder per project when it starts |
+| `02-Work/` | anything they do for money or for the crew, in six rooms: `01-Administration/`, `02-Clients/`, `03-Products/`, `04-Marketing/`, `05-Resources/`, `06-Ventures/`. Their desks (built from the interview) go in the room their work belongs to; `hub/` is the TerraByte Hub room |
 | `03-Research/` | deep-research briefs, one folder per question, for work or personal questions alike |
 | `04-Toolshed/` | free tools from GitHub, checked before they run, one folder and card each |
 | `ABOUT-ME.md` | who they are, what they run, what they want. **Source of truth about the person**; written by the first-launch interview |
 
 ## Process
-1. **New project** → make a folder for it in the right half, named for what it is
-   (`price-tracker`, `discord-bot`). Give it a short `CONTEXT.md`: what it is, what done
+1. **New project** → make a folder for it in the right room of the right half (each half's
+   `CONTEXT.md` says which), named for what it is (`price-tracker`, `discord-bot`). Give it a short `CONTEXT.md`: what it is, what done
    looks like, where its source of truth is.
 2. **Bigger project** (several stages, will run for weeks) → lay it out with the ICM Doctor
    (`../03-Clinic/ICM Doctor/`) instead of improvising the folders.
