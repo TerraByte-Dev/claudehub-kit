@@ -52,6 +52,8 @@ Do every step yourself unless it says to ask.
    - `{{HUB_RULE}}`: the block between the two `---` lines in `RULE-FALLBACK.md`, word for
      word. It is the rule's source; the Hub session (add-on step 9) checks the installed block
      against it.
+   Also copy `../07-hub/hub-addon/QUICKSTART.md` to `~/.claude/rules/hub-quickstart.md`
+   (create `rules`): the Hub how-to the rule points at, loaded in every session.
    Write to `~/.claude/CLAUDE.md`. **If one already exists with real content, stop and ask**
    (one line: what's in it, replace or merge). Same file with `{{...}}` still in it =
    unfinished install: fill it in place.

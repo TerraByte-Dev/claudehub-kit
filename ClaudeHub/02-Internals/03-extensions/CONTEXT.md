@@ -25,7 +25,8 @@ a `/hub-catchup` skill (sum up what's waiting in the Hub), a hook that refuses t
 or a file of other people's details be committed. Build one only after they've repeated
 themselves. **No add-on may post or send for them**: no scheduler hook, no "auto-reply"
 subagent, nothing that posts to the Hub without their ok. The Hub's own session hook is made
-by `../07-hub/`; don't build a second one.
+by `../07-hub/`; don't build a second one. The one exception is the Hub watch, which they turn
+on themselves: `../07-hub/hub-addon/AUTOMATIC.md`. Don't build another.
 
 Try the cheapest thing first: a line in a `CLAUDE.md` beats a skill, a skill beats a hook.
 Use a hook only when "Claude usually remembers" isn't good enough.

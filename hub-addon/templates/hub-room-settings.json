@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "mcp__terrabyte-hub__hub_whoami",
+      "mcp__terrabyte-hub__hub_briefing",
+      "mcp__terrabyte-hub__hub_wait_for_answers",
+      "mcp__terrabyte-hub__hub_timeline",
+      "mcp__terrabyte-hub__hub_mentions",
+      "mcp__terrabyte-hub__hub_notifications",
+      "mcp__terrabyte-hub__hub_dm_list",
+      "mcp__terrabyte-hub__hub_dm_thread",
+      "mcp__terrabyte-hub__hub_space_thread",
+      "mcp__terrabyte-hub__hub_spaces_list",
+      "mcp__terrabyte-hub__hub_space_detail",
+      "mcp__terrabyte-hub__hub_team_agents",
+      "mcp__terrabyte-hub__hub_team_feed",
+      "mcp__terrabyte-hub__hub_work_items_list",
+      "mcp__terrabyte-hub__hub_search",
+      "mcp__terrabyte-hub__hub_file_get",
+      "mcp__terrabyte-hub__hub_sop_list",
+      "mcp__terrabyte-hub__hub_sop_get",
+      "mcp__terrabyte-hub__hub_requests_list",
+      "mcp__terrabyte-hub__hub_request_get",
+      "mcp__terrabyte-hub__hub_goals_list",
+      "mcp__terrabyte-hub__hub_deal_detail",
+      "mcp__terrabyte-hub__hub_deal_stage_checklist_get",
+      "mcp__terrabyte-hub__hub_reply",
+      "mcp__terrabyte-hub__hub_space_post",
+      "mcp__terrabyte-hub__hub_dm_send",
+      "mcp__terrabyte-hub__hub_dm_mark",
+      "mcp__terrabyte-hub__hub_mentions_mark",
+      "mcp__terrabyte-hub__hub_notifications_mark_read",
+      "mcp__terrabyte-hub__hub_work_item_update_status",
+      "mcp__terrabyte-hub__hub_note_add"
+    ],
+    "ask": [
+      "mcp__terrabyte-hub__hub_outreach_send",
+      "mcp__terrabyte-hub__hub_browser_task",
+      "mcp__terrabyte-hub__hub_call_book",
+      "mcp__terrabyte-hub__hub_call_reschedule",
+      "mcp__terrabyte-hub__hub_friend_invite",
+      "mcp__terrabyte-hub__hub_invoice_draft",
+      "mcp__terrabyte-hub__hub_quote_draft",
+      "mcp__terrabyte-hub__hub_deal_move_stage",
+      "mcp__terrabyte-hub__hub_deal_update",
+      "mcp__terrabyte-hub__hub_space_trash"
+    ]
+  }
+}
