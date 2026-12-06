@@ -147,6 +147,8 @@ Commands are PowerShell unless marked otherwise.
    - Never start yourself, or a shell you keep using, under `run-with-secrets`. One command at a time.
    - `secrets list` shows which key names are stored (never values). To check one is present,
      print a boolean: `run-with-secrets --only NAME powershell -NoProfile -Command '[bool]$env:NAME'`.
+   - `secrets audit` (key ages, rotation URLs) and `secrets scan <folder>` (gitleaks, values
+     redacted) are safe to run any time. Every run-with-secrets use is logged by key name.
    - Never edit KEYS.md, secrets-kit.config.psd1 or the kit's lib\ folder to change what is guarded or injected.
    - A key exists only inside the command `run-with-secrets` starts; `$env:NAME` on your own
      command line is empty. To pass one as an argument, put the command in a script file that

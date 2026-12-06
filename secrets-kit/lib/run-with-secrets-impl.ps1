@@ -123,6 +123,8 @@ if ($onlySpec) {
 }
 
 $injected = @()
+$logNames = @()
+$logExtra = ''
 $code = 127
 
 # One dialog per run, whatever it is asked for. 4 = Yes/No, 48 = warning icon,
@@ -140,6 +142,89 @@ function Confirm-GuardedRelease([string[]]$names) {
     return $script:GuardAnswer
 }
 
+# --- audit log ------------------------------------------------------------------
+# One line per use, appended to $script:AuditLog (config: AuditLog; default audit.log
+# next to KEYS.md): time, outcome (released / withheld / refused), key NAMES, the
+# command's name (never its arguments), the Windows user and the chain of processes
+# that started this one, nearest first. Never a value. It is a record, not a lock:
+# anything running as this user can edit the file. A failed write warns and goes on.
+function Get-CallerChain {
+    if (-not ('SecretsKit.Caller' -as [type])) {
+        Add-Type -Debug:$false -Language CSharp -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+namespace SecretsKit {
+    public static class Caller {
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct PROCESSENTRY32W {
+            public uint dwSize; public uint cntUsage; public uint th32ProcessID; public IntPtr th32DefaultHeapID;
+            public uint th32ModuleID; public uint cntThreads; public uint th32ParentProcessID; public int pcPriClassBase;
+            public uint dwFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string szExeFile;
+        }
+        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32FirstW(IntPtr h, ref PROCESSENTRY32W e);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool Process32NextW(IntPtr h, ref PROCESSENTRY32W e);
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        // Executable names of up to depth ancestors of pid, nearest first. A parent
+        // that has exited (its PID possibly reused) ends or misnames the chain: a hint
+        // for a person reading the log, not proof.
+        public static string[] Ancestors(int pid, int depth) {
+            Dictionary<uint, uint> parent = new Dictionary<uint, uint>();
+            Dictionary<uint, string> name = new Dictionary<uint, string>();
+            IntPtr snap = CreateToolhelp32Snapshot(2, 0);
+            if (snap == new IntPtr(-1)) return new string[0];
+            try {
+                PROCESSENTRY32W e = new PROCESSENTRY32W();
+                e.dwSize = (uint)Marshal.SizeOf(typeof(PROCESSENTRY32W));
+                if (Process32FirstW(snap, ref e)) {
+                    do { parent[e.th32ProcessID] = e.th32ParentProcessID; name[e.th32ProcessID] = e.szExeFile; }
+                    while (Process32NextW(snap, ref e));
+                }
+            } finally { CloseHandle(snap); }
+            List<string> outp = new List<string>();
+            uint cur = (uint)pid;
+            for (int i = 0; i < depth; i++) {
+                uint p;
+                if (!parent.TryGetValue(cur, out p) || p == 0 || !name.ContainsKey(p)) break;
+                outp.Add(name[p]);
+                cur = p;
+            }
+            return outp.ToArray();
+        }
+    }
+}
+'@
+    }
+    return @([SecretsKit.Caller]::Ancestors($PID, 4))
+}
+
+function Write-AuditLine([string]$Outcome, [string[]]$Names, [string]$Extra = '') {
+    try {
+        $chain = @()
+        try { $chain = @(Get-CallerChain) } catch { $chain = @('?') }
+        $fields = @(
+            (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz'),
+            $Outcome,
+            ('keys=' + (@($Names) -join ',')),
+            ('cmd=' + ($Command -replace '^.*[\\/]', '')),
+            ('user=' + "$env:USERDOMAIN\$env:USERNAME"),
+            ('parents=' + ($chain -join '<')),
+            ('cwd=' + (Get-Location).Path)
+        )
+        if ($Extra) { $fields += $Extra }
+        $line = (@($fields | ForEach-Object { ([string]$_) -replace '[\t\r\n]', ' ' }) -join "`t") + "`r`n"
+        $bytes = (New-Object Text.UTF8Encoding($false)).GetBytes($line)
+        $dir = Split-Path $script:AuditLog -Parent
+        if ($dir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        # Append mode: every write lands at the end, even with two runs at once.
+        $fs = New-Object IO.FileStream($script:AuditLog, [IO.FileMode]::Append, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
+        try { $fs.Write($bytes, 0, $bytes.Length) } finally { $fs.Dispose() }
+    } catch {
+        [Console]::Error.WriteLine("run-with-secrets: could not write the audit log ($($script:AuditLog)): $($_.Exception.Message)")
+    }
+}
+
 try {
     $registered = @(Get-RegistryNames)
     $guardedAll = @(Get-GuardedNames)
@@ -148,20 +233,23 @@ try {
         foreach ($o in $only) {
             if ($registered -cnotcontains $o.Vault) {
                 [Console]::Error.WriteLine("run-with-secrets: $($o.Vault) is not in KEYS.md, so it is not injected. Add it with: secrets add $($o.Vault)")
+                Write-AuditLine 'refused' @($o.Vault) 'reason=not-in-KEYS.md'
                 exit 127
             }
         }
         $wanted = @($only | Where-Object { $guardedAll -contains $_.Vault } | ForEach-Object { $_.Vault } | Sort-Object -Unique)
         if ($wanted.Count -gt 0 -and -not (Confirm-GuardedRelease $wanted)) {
             [Console]::Error.WriteLine("run-with-secrets: withheld $($wanted -join ', ') (not confirmed)")
+            Write-AuditLine 'withheld' $wanted 'reason=guard-not-confirmed'
             exit 126
         }
         foreach ($o in $only) {
             $v = Get-SecretValue $o.Vault
-            if ($null -eq $v) { [Console]::Error.WriteLine("run-with-secrets: $($o.Vault) is not set"); exit 127 }
-            if ($v.Length -eq 0) { [Console]::Error.WriteLine("run-with-secrets: $($o.Vault) is empty"); exit 127 }
+            if ($null -eq $v) { [Console]::Error.WriteLine("run-with-secrets: $($o.Vault) is not set"); Write-AuditLine 'refused' @($o.Vault) 'reason=not-set'; exit 127 }
+            if ($v.Length -eq 0) { [Console]::Error.WriteLine("run-with-secrets: $($o.Vault) is empty"); Write-AuditLine 'refused' @($o.Vault) 'reason=empty'; exit 127 }
             [Environment]::SetEnvironmentVariable($o.Target, $v, 'Process')
             $injected += $o.Target
+            $logNames += $(if ($o.Target -ceq $o.Vault) { $o.Vault } else { "$($o.Target)=$($o.Vault)" })
         }
     } else {
         $index = @(Get-SecretIndex)
@@ -179,6 +267,7 @@ try {
         $release = ($wanted.Count -eq 0) -or (Confirm-GuardedRelease $wanted)
         if (-not $release) {
             [Console]::Error.WriteLine("run-with-secrets: withheld $($wanted -join ', ') (not confirmed)")
+            $logExtra = 'withheld=' + ($wanted -join ',')
         }
         foreach ($k in $eligible) {
             if (-not $release -and $guardedAll -contains $k.Name) { continue }
@@ -200,6 +289,8 @@ try {
     } else {
         [Console]::Error.WriteLine("run-with-secrets: injected $($injected.Count) key(s): $($injected -join ', ')")
     }
+    if ($logNames.Count -eq 0) { $logNames = $injected }
+    Write-AuditLine 'released' $logNames $logExtra
 
     # Prefer the program on PATH, as cmd and Git Bash would: Windows PowerShell
     # maps curl, sort, where, cat, ls ... to its own aliases, and npm/npx/pnpm (any

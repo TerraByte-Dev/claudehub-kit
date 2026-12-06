@@ -21,6 +21,9 @@ $script:SecretsPrefix       = 'secrets-kit:'
 $script:Guarded             = @()
 $script:GuardTimeoutSeconds = 300
 $script:DenyRules           = @()
+# run-with-secrets appends one line per use here: time, outcome, key NAMES, command
+# name, caller. Never a value.
+$script:AuditLog            = Join-Path $script:KitRoot 'audit.log'
 $script:ConfigFile          = Join-Path $script:KitRoot 'secrets-kit.config.psd1'
 if (Test-Path -LiteralPath $script:ConfigFile) {
     $cfg = Import-PowerShellDataFile -LiteralPath $script:ConfigFile
@@ -45,7 +48,12 @@ if (Test-Path -LiteralPath $script:ConfigFile) {
         $script:GuardTimeoutSeconds = $t
     }
     if ($cfg.ContainsKey('DenyRules')) { $script:DenyRules = @([string[]]$cfg.DenyRules | Where-Object { $_ }) }
-    Remove-Variable cfg, p, t, g -ErrorAction SilentlyContinue
+    if ($cfg.ContainsKey('AuditLog')) {
+        $a = [string]$cfg.AuditLog
+        if (-not [IO.Path]::IsPathRooted($a)) { throw 'secrets-kit.config.psd1: AuditLog must be a full path, e.g. C:\Users\you\secrets-audit.log.' }
+        $script:AuditLog = $a
+    }
+    Remove-Variable cfg, p, t, g, a -ErrorAction SilentlyContinue
 }
 
 # Names that change how a program loads code or where it connects. A stored
