@@ -159,7 +159,12 @@ powershell.exe -NoProfile -Command { $env:Path = [Environment]::GetEnvironmentVa
   `powershell -NoProfile -ExecutionPolicy Bypass -File "<CH>\03-Clinic\secrets-kit\install.ps1"`;
   steps 5 to 7 only if `ABOUT-ME.md` (or the upgrade's step 2.10 list of secret-looking files)
   names a tool that uses an API key: otherwise skip them without asking and just teach the two
-  lines below; step 8 is skipped when `~/.claude/CLAUDE.md` already has a Secrets section naming
+  lines below. **Do not run the installer from your own shell.** Claude Code's shell is sandboxed:
+  what it writes to `%LOCALAPPDATA%` can stay inside the sandbox, so the install looks fine
+  and `secrets` is still missing in their real terminal. Give them the one command with its full
+  path and have them run it in PowerShell outside Claude Code (Start menu, PowerShell), then
+  say "done": `powershell -NoProfile -ExecutionPolicy Bypass -File "<CH>\03-Clinic\secrets-kit\install.ps1"`.
+  Its output must say `ALL CHECKS PASSED` and must not print the `SANDBOX` warning; step 8 is skipped when `~/.claude/CLAUDE.md` already has a Secrets section naming
   secrets-kit (setup installs one).
 
   **Upgrade route:** of steps 5 to 7, run 5 and 6 only. Skip step 7 for every file under
@@ -182,8 +187,11 @@ powershell.exe -NoProfile -Command { $env:Path = [Environment]::GetEnvironmentVa
   don't touch PATH: tell them the path in one line and record `secrets-kit: blocked by <path>`.
   Phase 4 is then skipped too: the Hub key lives in secrets-kit.
 
-**Verify** (unless blocked), before any key is stored: the same fresh-PATH process, which sees
-what a new terminal would, lists names only:
+**Verify** (unless blocked), before any key is stored. The real check is theirs: in a new
+terminal outside Claude Code they run `secrets list` and it must run (an empty list is fine).
+If it says `secrets` isn't found, the install didn't reach their PC: run it again from that
+terminal. Your own fresh-PATH process below is a second look, and can pass in a sandbox that
+their terminal can't see, so never accept it alone:
 
 ```powershell
 powershell.exe -NoProfile -Command { $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User'); (Get-Command secrets -ErrorAction Stop).Source; secrets list }
@@ -201,13 +209,22 @@ Record the result in `<STATE>`, tick phase 3.
 
 ## 4. The Hub, in this same session
 
+**OAuth is the default, and it wins.** Signing in through `CONNECT.md` (the app's `/mcp` or
+Connectors sign-in, no key file) is the whole Hub connection for almost everyone. Check first:
+if `terrabyte-hub` already works over OAuth (`/mcp` shows it connected, or a `hub_whoami` call
+answers), **skip `TB_HUB_TOKEN`, `hub.mjs` and the session hook entirely**, tick phase 4 as
+`hub: connected (OAuth)`, and go to phase 5. Do not add a second `terrabyte-hub` entry beside it.
+Not connected yet and they have a Hub sign-in: connect over OAuth by `CONNECT.md` first.
+The token path below is only for **headless or scripted use** (a job or agent with no one to
+click Approve) or when OAuth can't be used on their app. Use it only then.
+
 Ask first: "Do you have a TerraByte Hub sign-in (your `@terrabytesolutions.com` email, from
 Tate's invite) and can you open that inbox?" **No** → skip this phase with one line: "Ask Tate
 for a Hub invite, then paste PROMPT.md again; it resumes." Record `hub: skipped (no account)`
 and go to phase 5. Node missing (they declined in phase 0), or secrets-kit blocked (phase 3) →
 skip the same way, with that reason.
 
-Otherwise read `<CH>\02-Internals\07-hub\CONTEXT.md` ("Connect me to the Hub.") and the add-on's
+Token path only: read `<CH>\02-Internals\07-hub\CONTEXT.md` ("Connect me to the Hub.") and the add-on's
 `<CH>\02-Internals\07-hub\hub-addon\AGENTS.md`, its rules first, and run add-on **steps 4 to 10**
 as that CONTEXT changes them. Step 3 (Node) was phase 0; step 6.2 (install secrets-kit) and
 step 11 (other keys) were phase 3.

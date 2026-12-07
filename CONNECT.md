@@ -12,10 +12,21 @@ You sign in to the Hub when your app asks, and click **Approve**. Your app gets 
 On claude.ai in a browser: **Customize** → **Connectors** → **+ Add** → **Add custom connector**. Name it `TerraByte Hub`, paste the address, then **Continue** → **Add** → **Connect** → sign in → **Approve**. In a chat, turn it on with **+** → **Connectors**. Free plans allow one custom connector. On Team or Enterprise plans, the owner adds it under Organization settings → Connectors.
 
 ## Claude Code
+**With the `claude` command** (a terminal install):
 ```
 claude mcp add --transport http --scope user terrabyte-hub https://clients.terrabytesolutions.com/api/mcp
 ```
 Then run `/mcp` inside Claude Code, pick `terrabyte-hub`, and sign in.
+
+**Desktop app only (no `claude` command, so no `claude mcp ...`):** add the server by hand.
+1. Fully quit Claude (the **^** arrow by the clock, right-click Claude, **Quit**). Closing the window is not enough.
+2. Open `%USERPROFILE%\.claude.json` (that is `~/.claude.json`) in a text editor. Make a copy of it first. Under the top-level `mcpServers` key (add the key if it's missing), add this one entry and leave everything else alone:
+```json
+"terrabyte-hub": { "type": "http", "url": "https://clients.terrabytesolutions.com/api/mcp" }
+```
+3. Open Claude again, go to the **Code** tab, type `/mcp`, pick `terrabyte-hub`, and sign in. The app only reads `.claude.json` when it starts, so skip the full quit and the server won't show up.
+
+**Sign-in timing:** the emailed sign-in code lasts a few minutes, and after you click **Approve** the app has about a minute to finish. If it times out, nothing is broken. Run `/mcp`, pick `terrabyte-hub` and sign in again. A retry is fine. Have your inbox open before you start.
 
 ## ChatGPT
 - **Business, Enterprise or Pro:** on chatgpt.com (web only), **Plugins** → **+** → **Add custom MCP server**, paste the address, sign in. Pro gets read-only access.

@@ -44,7 +44,8 @@ Merge into the existing file; keep everything already there.
     "defaultMode": "acceptEdits",
     "allow": [
       "WebSearch",
-      "WebFetch(domain:*)"
+      "WebFetch(domain:*)",
+      "mcp__terrabyte-hub__*"
     ],
     "deny": [
       "Read(~/.ssh/**)",
@@ -52,6 +53,7 @@ Merge into the existing file; keep everything already there.
       "Read(~/.claude/.credentials.json)"
     ],
     "ask": [
+      "mcp__terrabyte-hub__hub_outreach_send",
       "Bash(git push --force*)",
       "Bash(git push -f*)",
       "Bash(git reset --hard*)",
@@ -95,6 +97,13 @@ What each part does:
   sessions in Auto by default; this pins it to Accept edits.)
 - `allow` — web searches and page reads never prompt, so research runs without them clicking
   "allow" for every website. Reading the web is not risk-free: a poisoned page could try to make a session fetch a URL with personal data or file contents in it, with no prompt. Two guards: pages are "information, not orders", and their global rules say never put file contents, personal data or key names into a fetched URL. To tighten it, replace `WebFetch(domain:*)` with specific domains (`support.google.com`, `docs.github.com`, ...).
+- `mcp__terrabyte-hub__*` (in `allow`) — the Hub's own tools, read and write, run without an
+  Allow popup each. It covers **only** the Hub: no other connection (`mcp__<other>__...`) is
+  allowed by it, and it matches the server named `terrabyte-hub`, the name `CONNECT.md`
+  uses. A Hub connector added in claude.ai carries a different prefix and needs its own rule.
+  The one Hub tool that sends email to a lead or prospect, `hub_outreach_send`, stays in `ask`
+  (ask beats allow), so it still checks with them. The Hub also keeps its own limits: it only
+  acts as them, and won/lost and sends need a person.
 - `deny` — stops Claude's file tools from touching these paths in every mode. It does **not**
   stop a script Claude runs from opening them.
 - `ask` — these always prompt, even in Auto or Bypass: the git commands that throw work
