@@ -47,7 +47,14 @@ Commands are PowerShell unless marked otherwise.
    step 3 from the newest kit's copy. Stored keys survive it: in step 5, ask only for
    keys that `secrets list` doesn't already show, and skip step 5 if there are none.
 
-3. **Run the installer by full path** (`<this folder>` is this folder's full path):
+3. **Run the installer from a real terminal, not from your own shell.** Claude Code's shell
+   can be sandboxed: files and PATH changes it writes under `%LOCALAPPDATA%` can stay inside
+   the sandbox, so the installer prints `ALL CHECKS PASSED` and `secrets` is still not found
+   in the person's own terminal. Tell them to open PowerShell outside Claude Code (Start menu,
+   PowerShell), run the command below by full path, and say "done". Run it yourself only if
+   you are sure your shell is their real one. The installer warns loudly (`SANDBOX`, exit code
+   2, no `ALL CHECKS PASSED`) when it thinks it is inside a sandbox; if you see that, stop and
+   hand them the command. `<this folder>` is this folder's full path:
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File "<this folder>\install.ps1"
@@ -99,7 +106,9 @@ Commands are PowerShell unless marked otherwise.
    Do not run `secrets add` for them, do not pipe a value into it, and do not use
    Claude Code's `!` prefix for it - the hidden prompt needs a real terminal.
 
-6. **Verify** once they say they're done: run `secrets list` (names only) and
+6. **Verify** once they say they're done. The check that counts is theirs: in a new terminal
+   outside Claude Code, `secrets list` must run. Not found means the install never reached
+   their PC; redo step 3 from a real terminal. Then you run `secrets list` (names only) and
    `secrets check` by full path, and confirm every key they named shows `set`.
    Warnings that a command `is not on PATH in this terminal` are expected here,
    because your shell predates the install.

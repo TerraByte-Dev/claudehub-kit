@@ -9,7 +9,11 @@
 # Reads and writes no secret values.
 
 [CmdletBinding()]
-param([string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'secrets-kit'))
+param(
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'secrets-kit'),
+    # Skip the sandbox warning: you are sure this is your own terminal.
+    [switch]$RealTerminal
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -17,6 +21,17 @@ $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') {
     Write-Host 'secrets-kit is Windows-only: it stores keys in Windows Credential Manager.' -ForegroundColor Red
     exit 1
+}
+
+# Is this a Claude Code sandbox (or a packaged app) whose writes to %LOCALAPPDATA% never
+# reach the real PC? Then every check below can pass and `secrets` is still missing in a
+# real terminal. We cannot see out of a sandbox, so look for its signs.
+$sandboxWhy = @()
+if (-not $RealTerminal) {
+    if ($env:CLAUDECODE) { $sandboxWhy += 'CLAUDECODE is set (this shell was started by Claude Code)' }
+    if ($env:CLAUDE_CODE_ENTRYPOINT) { $sandboxWhy += 'CLAUDE_CODE_ENTRYPOINT is set' }
+    if ($env:SANDBOX_RUNTIME) { $sandboxWhy += 'SANDBOX_RUNTIME is set' }
+    if ($env:LOCALAPPDATA -like '*\Packages\*\LocalCache\*') { $sandboxWhy += "LOCALAPPDATA is a packaged-app copy ($env:LOCALAPPDATA)" }
 }
 
 $InstallDir = [IO.Path]::GetFullPath($InstallDir)
@@ -72,6 +87,26 @@ if (-not (@($env:Path -split ';') -contains $bin)) { $env:Path = "$env:Path;$bin
 
 Write-Host ''
 Write-Host "  Installed to $InstallDir ($bin $pathNote)." -ForegroundColor Green
+if ($sandboxWhy.Count -gt 0) {
+    # Show the check's lines, but never its ALL CHECKS PASSED: it cannot be trusted here.
+    & (Join-Path $bin 'secrets.cmd') check 2>&1 | ForEach-Object {
+        $line = "$_"
+        if ($line -match 'ALL CHECKS PASSED') { Write-Host '  (checks passed INSIDE this sandbox only)' -ForegroundColor Yellow } else { Write-Host $line }
+    }
+    Write-Host ''
+    Write-Host '  ################################################################' -ForegroundColor Red
+    Write-Host '  SANDBOX: NOT VERIFIED. This looks like Claude Code''s sandboxed shell.' -ForegroundColor Red
+    foreach ($w in $sandboxWhy) { Write-Host "    - $w" -ForegroundColor Red }
+    Write-Host '  Files and PATH changes written here can stay inside the sandbox, so' -ForegroundColor Red
+    Write-Host '  `secrets` may be missing in your real terminal. Do this now:' -ForegroundColor Red
+    Write-Host '    1. Open PowerShell from the Start menu (outside Claude Code).' -ForegroundColor Red
+    Write-Host "    2. Run: powershell -NoProfile -ExecutionPolicy Bypass -File ""$PSCommandPath""" -ForegroundColor Red
+    Write-Host '    3. In that terminal, run: secrets list   (an empty list is fine)' -ForegroundColor Red
+    Write-Host '  Sure this is your own terminal? Re-run with -RealTerminal.' -ForegroundColor Red
+    Write-Host '  ################################################################' -ForegroundColor Red
+    Write-Host ''
+    exit 2
+}
 & (Join-Path $bin 'secrets.cmd') check
 $code = $LASTEXITCODE
 

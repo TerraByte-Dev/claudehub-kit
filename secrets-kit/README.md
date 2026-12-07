@@ -25,10 +25,16 @@ it on its own, use the secrets-kit folder that came in the kit:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
+Run it in PowerShell **outside Claude Code** (Start menu, PowerShell). Claude Code's own shell
+is sandboxed: what it writes to `%LOCALAPPDATA%` can stay in the sandbox, so an install from
+there looks fine and `secrets` is still missing in your real terminal. The installer warns
+(`SANDBOX`, exit code 2) when it thinks that's where it is.
+
 Its output must include `ALL CHECKS PASSED`. Then open a **new** terminal - PATH
 changes only reach terminals opened afterwards, and in VS Code or Cursor a new tab
 is not enough: quit every editor window and reopen it. The kit now lives in
-`%LOCALAPPDATA%\secrets-kit`.
+`%LOCALAPPDATA%\secrets-kit`. **Check it from that real terminal:** `secrets list` must run
+(an empty list is fine). `secrets` not found means the install didn't reach your PC.
 
 ## Use
 
