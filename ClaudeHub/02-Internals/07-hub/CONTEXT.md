@@ -43,7 +43,8 @@ skipped): all of it.
   write...` line. Compare it with the block in `RULE-FALLBACK.md`. Same → leave it. Different
   (a newer add-on) → show the diff in a few lines, and on their ok replace that block (from its
   `## TerraByte Hub` heading to the next `## ` heading or the end of the file) with the file's
-  block as is. Touch nothing else.
+  block as is. Touch nothing else. Then the add-on's step 9.4: `~/.claude/rules/hub-quickstart.md`
+  must match `hub-addon/QUICKSTART.md` (copy it if missing or different).
 - **Step 10:** the Hub room is `../../01-AIDesktop/02-Work/hub/CONTEXT.md`, copied from
   `hub-addon/templates/HUB-ROOM.md`. The routing rows already exist (`../../CLAUDE.md`,
   `../../01-AIDesktop/02-Work/CONTEXT.md`); don't add more.
@@ -75,7 +76,8 @@ skipped): all of it.
 | "My Hub key expired", 401 errors | they click **New token** on Settings -> API, run `secrets rotate TB_HUB_TOKEN` in their own new terminal and paste it there, then revoke the old key. Nothing else changes. Log it |
 | "I pasted my key in the chat" | don't use it; they revoke it on Settings -> API, click **New token**, and run `secrets rotate TB_HUB_TOKEN` in their own terminal |
 | "Take the Hub off this PC" | the Undo section of `hub-addon/AGENTS.md`; log it |
-| "Tate sent a newer add-on" | replace `hub-addon/` with the new copy, compare its `RULE-FALLBACK.md` block with the one in `~/.claude/CLAUDE.md` (step 9 above), log it |
+| "Make my Hub agent automatic", "turn on the Hub watch", "stop asking me for every Hub note" | `hub-addon/AUTOMATIC.md` (one yes first; it states the diff) |
+| "Tate sent a newer add-on" | replace `hub-addon/` with the new copy, compare its `RULE-FALLBACK.md` block with the one in `~/.claude/CLAUDE.md` and its `QUICKSTART.md` with `~/.claude/rules/hub-quickstart.md` (step 9 above), log it |
 
 ## Conventions
 - Don't edit `hub-addon/`. It comes from Tate; a fix goes to him (a Hub handoff), not here.

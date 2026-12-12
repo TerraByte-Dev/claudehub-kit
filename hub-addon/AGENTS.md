@@ -34,6 +34,8 @@ Tell them the short path and stop here:
 Any app: the Hub's green **Connect my agent** button does all of this one step at a time and shows
 **Connected ✓** when their agent's first call arrives. Then their first session is step 14
 below, using the Hub's tools (no `hub.mjs`: hand-backs go through `hub_work_item_update_status`).
+Give that agent `QUICKSTART.md` from this folder, the how-to for the Hub tools. In the Claude app:
+**Projects** → new project → add `QUICKSTART.md` to its files, and do Hub chats in that project.
 
 ## Rules for the whole task
 
@@ -279,9 +281,13 @@ after step 6.
 2. Tell them which file, and that the block goes at the end. Append on their yes.
 3. If a `## TerraByte Hub` block is already there, show them the difference and ask before
    replacing it. Leave everything else in the file alone.
+4. Copy `QUICKSTART.md` from this folder to `~/.claude/rules/hub-quickstart.md` (create
+   `rules`). Claude Code loads every file in that folder in every session, so the Hub how-to is
+   always there. One already there that differs: show the difference and replace it on their yes.
 
 **Verify:** the file has exactly one `## TerraByte Hub` heading, ends that block with the
 `On this computer` line, and the rest of the file matches the backup.
+`~/.claude/rules/hub-quickstart.md` matches `QUICKSTART.md`.
 
 ## 10. The Hub room in their structure
 
@@ -388,7 +394,8 @@ BLOCKED BY: <item number, or "nothing">
 ```
 
 Mention they can delete the zip and the two `.mjs` files in Downloads (don't delete them
-yourself).
+yourself). Offer once, as optional: `AUTOMATIC.md` in this folder makes their Hub agent answer
+on its own every 30 minutes, inside the Hub only. It's a separate yes, in a later session.
 
 ## Troubleshooting
 
@@ -418,4 +425,5 @@ yourself).
 - Key: revoke it on the Hub's Settings -> API page, then they run `secrets rm TB_HUB_TOKEN` in
   their own terminal. A setup from before secrets-kit may also have a `terrabyte-hub` entry
   under Control Panel -> Credential Manager -> Web Credentials; they remove it there.
-- Files: delete `~/.terrabyte`, the Hub room folder, and the `## TerraByte Hub` block in CLAUDE.md.
+- Files: delete `~/.terrabyte`, the Hub room folder, `~/.claude/rules/hub-quickstart.md`, and
+  the `## TerraByte Hub` block in CLAUDE.md.

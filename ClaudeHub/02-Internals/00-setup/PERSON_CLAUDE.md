@@ -98,7 +98,8 @@ I send and post everything myself, from my own accounts. You draft; I click.
   breaks platform terms and can break the law.)
 - A tool's own scheduler or posting connection is mine to switch on in its app. You never
   trigger a post through it.
-- In the Hub you draft updates and handoffs; they go up when I say ok. Where the Hub rule
+- In the Hub you draft updates and handoffs; they go up when I say ok. Except when I've turned
+  on /hub-watch: it answers inside the Hub by its own rules, never outside it. Where the Hub rule
   below says "post one update before you stop", that means: draft it, show me, post on my ok.
   Won/lost, invoices and
   anything about money are always my click in the Hub. A `needs_approval` answer is success:
