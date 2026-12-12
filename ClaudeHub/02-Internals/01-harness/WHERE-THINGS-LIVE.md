@@ -36,6 +36,7 @@ Filled in by setup. Update it when something moves.
 | Conversation history | `~/.claude/projects/<folder-name>/` | One file per session. This is what `/resume` reads. |
 | Auto memory | `~/.claude/projects/<folder-name>/memory/` | Notes Claude keeps for itself per project. See them with `/memory`. |
 | Hub helper | `~/.terrabyte/hub.mjs`, `~/.terrabyte/hub-headers.mjs` | Downloaded from the Hub's Settings -> API page in step 6 of the Hub add-on (`07-hub/hub-addon/AGENTS.md`). `node "$HOME/.terrabyte/hub.mjs" check` tests the connection. Hold no key. |
+| Hub session hook | `~/.terrabyte/hub-session.mjs`, `~/.terrabyte/machine` | Installed in step 8b of the Hub add-on. A SessionStart hook that tells each Claude Code window to open its own Hub session (`hub_session_start`). No key, no network. `machine` holds this computer's Hub name (like `win-tate`), only if the person gave one. |
 | Hub files | `~/.terrabyte/files/` | Files fetched from the Hub land here. A download area, not storage. |
 | Hub key | secrets-kit (Windows Credential Manager), name `TB_HUB_TOKEN` | The person stores it with `secrets add TB_HUB_TOKEN` in their own terminal (Hub add-on step 6); the `terrabyte-hub` MCP server gets it through `run-with-secrets --only TB_HUB_TOKEN`. Never read, print or copy it. New key: **New token** on the Hub's Settings -> API page, `secrets rotate TB_HUB_TOKEN`, then revoke the old one. |
 

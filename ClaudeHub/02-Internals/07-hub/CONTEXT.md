@@ -38,6 +38,8 @@ skipped): all of it.
   only, use the add-on's desktop-only path.
 - **Step 8:** as written: you run `hub.mjs install`, then `check`. From the bootstrap, don't
   ask "is that your name?": just check `check` prints `Connected`. `FINISH.md` asks once.
+- **Step 8b:** as written: ask what the Hub should call this computer (`win-<name>` style), and
+  pass `--machine` only with the name they give; never guess one from the PC name.
 - **Step 9:** the global file already holds the block from `hub-addon/RULE-FALLBACK.md`
   (usually at its end; setup put it there), ending with the `On this computer, every Hub
   write...` line. Compare it with the block in `RULE-FALLBACK.md`. Same → leave it. Different
@@ -74,6 +76,7 @@ skipped): all of it.
 | "The Hub stopped working", "no Hub tools", "the hook says nothing" | the Troubleshooting table at the end of `hub-addon/AGENTS.md` |
 | "My Hub key expired", 401 errors | they click **New token** on Settings -> API, run `secrets rotate TB_HUB_TOKEN` in their own new terminal and paste it there, then revoke the old key. Nothing else changes. Log it |
 | "I pasted my key in the chat" | don't use it; they revoke it on Settings -> API, click **New token**, and run `secrets rotate TB_HUB_TOKEN` in their own terminal |
+| "Name this computer in the Hub", "rename this machine" | `node "<this room>\hub-addon\hub-session.mjs" install --machine <name>` with the name they give (lowercase, like `win-tate`); new windows use it. Log it |
 | "Take the Hub off this PC" | the Undo section of `hub-addon/AGENTS.md`; log it |
 | "Tate sent a newer add-on" | replace `hub-addon/` with the new copy, compare its `RULE-FALLBACK.md` block with the one in `~/.claude/CLAUDE.md` (step 9 above), log it |
 
