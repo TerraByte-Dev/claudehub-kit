@@ -1,0 +1,88 @@
+name: Fresh Windows install
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Fresh profile and repeat install
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Assemble the downloadable kit and place it in a fresh profile
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP 'TerraByte-Kit.zip'
+          $stage = Join-Path $env:USERPROFILE 'TerraByte-Kit'
+          $homeFolder = Join-Path $env:USERPROFILE 'ClaudeHub'
+          $install = Join-Path $env:LOCALAPPDATA 'secrets-kit'
+          foreach ($p in @($stage, $homeFolder, $install)) {
+            if (Test-Path -LiteralPath $p) { throw "Expected a clean profile at $p" }
+          }
+          git archive --format=zip -o $archive HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Archive failed' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $stage
+          function Copy-SetupFolder([string]$Source, [string]$Destination) {
+            robocopy $Source $Destination /E /XC /XN /XO /XJ /R:0 /W:0 /NP /NJH /NFL /NDL /NJS
+            if ($LASTEXITCODE -ge 8) { throw "Copy failed for $Source" }
+            $global:LASTEXITCODE = 0
+          }
+          $template = Join-Path $stage 'ClaudeHub'
+          Copy-SetupFolder "$stage\hub-addon" "$template\02-Internals\07-hub\hub-addon"
+          Copy-SetupFolder "$stage\secrets-kit" "$template\03-Clinic\secrets-kit"
+          Copy-SetupFolder $template $homeFolder
+          $required = @(
+            'START-HERE.md', 'PERSON.md', '01-AIDesktop\CONTEXT.md',
+            '02-Internals\00-setup\CONTEXT.md', '02-Internals\00-setup\INTERVIEW.md',
+            '02-Internals\00-setup\PERSON_CLAUDE.md', '02-Internals\00-setup\skills\research\SKILL.md',
+            '02-Internals\01-harness\PERMISSIONS.md', '02-Internals\07-hub\hub-addon\AGENTS.md',
+            '02-Internals\07-hub\hub-addon\templates\HUB-ROOM.md',
+            '03-Clinic\ICM Doctor\CLAUDE.md', '03-Clinic\secrets-kit\install.ps1'
+          )
+          foreach ($file in $required) {
+            if ((Get-Item -LiteralPath (Join-Path $homeFolder $file) -ErrorAction Stop).Length -lt 1) {
+              throw "Empty setup file $file"
+            }
+          }
+          Write-Host "Verified $($required.Count) required files from the archive."
+
+      - name: Install and verify command discovery from the registry
+        run: |
+          $root = "$env:USERPROFILE\ClaudeHub\03-Clinic\secrets-kit"
+          & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$root\install.ps1"
+          if ($LASTEXITCODE -ne 0) { throw 'First install failed' }
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          foreach ($command in 'secrets','run-with-secrets') {
+            $actual = (Get-Command $command -ErrorAction Stop).Source
+            if ($actual -ne "$env:LOCALAPPDATA\secrets-kit\bin\$command.cmd") { throw "Incorrect launcher for $command" }
+          }
+          & secrets.cmd list
+          if ($LASTEXITCODE -ne 0) { throw 'Empty registry could not be read' }
+
+      - name: Verify generated test credentials in an isolated copy
+        run: |
+          $root = "$env:USERPROFILE\ClaudeHub\03-Clinic\secrets-kit"
+          & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$root\tests\run-tests.ps1" -KitRoot "$env:LOCALAPPDATA\secrets-kit"
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated credential tests failed' }
+
+      - name: Check reinstall preserves the registry and user PATH
+        run: |
+          $keys = "$env:LOCALAPPDATA\secrets-kit\KEYS.md"
+          Add-Content -LiteralPath $keys -Encoding UTF8 -Value '<!-- fictional setup note -->'
+          $before = (Get-FileHash -LiteralPath $keys).Hash
+          $oldPath = [Environment]::GetEnvironmentVariable('Path','User')
+          & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$env:USERPROFILE\ClaudeHub\03-Clinic\secrets-kit\install.ps1"
+          if ($LASTEXITCODE -ne 0) { throw 'Second install failed' }
+          if ((Get-FileHash -LiteralPath $keys).Hash -ne $before) { throw 'Registry was overwritten' }
+          if ([Environment]::GetEnvironmentVariable('Path','User') -cne $oldPath) { throw 'User PATH changed on reinstall' }
